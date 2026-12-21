@@ -1,850 +1,1427 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DM BCN — Organización 2026-2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #f7f3eb;
-      --surface: #fffdf9;
-      --surface-2: #f1ece1;
-      --text: #2a2118;
-      --muted: #6e5e4e;
-      --border: #e5dccb;
-      --primary: #b45309;
-      --primary-soft: #fef3c7;
-      --accent: #0f766e;
-      --accent-soft: #e6f4f2;
-      --warn: #b45309;
-      --warn-soft: #fde68a;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --mine-bg: #fff8e7;
-      --mine-border: #d97706;
-      --disabled-bg: #efeae0;
-      --disabled-text: #a39789;
-      --radius: 14px;
-      --shadow: 0 4px 16px rgba(84, 58, 28, 0.07);
-    }
-    [data-theme="dark"] {
-      --bg: #191410;
-      --surface: #241d17;
-      --surface-2: #30261e;
-      --text: #f3eadf;
-      --muted: #b8a795;
-      --border: #42352a;
-      --primary: #f59e0b;
-      --primary-soft: #3d2a10;
-      --accent: #34d399;
-      --accent-soft: #12332c;
-      --warn: #fbbf24;
-      --warn-soft: #3b2d0c;
-      --danger: #f87171;
-      --danger-soft: #3f1a1a;
-      --mine-bg: #332412;
-      --mine-border: #f59e0b;
-      --disabled-bg: #241d18;
-      --disabled-text: #6e5e4e;
-      --shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-    }
-    button, input, select, textarea {
-      font: inherit;
-      color: inherit;
-    }
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 8px 12px;
-      transition: background 0.15s, border-color 0.15s, transform 0.05s;
-    }
-    button:hover:not(:disabled) { background: var(--surface-2); }
-    button:active:not(:disabled) { transform: scale(0.99); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      font-weight: 600;
-    }
-    button.primary:hover:not(:disabled) { filter: brightness(1.06); }
-    button.ghost { background: transparent; border-color: transparent; }
-    button.danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
-    .brand small { color: var(--muted); font-size: 0.78rem; display: block; }
-    .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-    .pill.role { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-    .pill.holiday { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
-
-    /* Nav */
-    nav {
-      position: sticky;
-      top: 58px;
-      z-index: 25;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px 16px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      scrollbar-width: thin;
-    }
-    nav button {
-      white-space: nowrap;
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.88rem;
-      font-weight: 500;
-    }
-    nav button.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    main {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input, select, textarea {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.9rem;
-    }
-    textarea { min-height: 70px; width: 100%; }
-
-    /* Profile Gate */
-    .gate {
-      max-width: 680px;
-      margin: 24px auto;
-    }
-    .profile-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 10px;
-      margin: 12px 0 16px;
-    }
-    .profile-btn {
-      text-align: left;
-      padding: 12px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .profile-btn.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.2);
-    }
-
-    /* Comedor Grid */
-    .comedor-table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px;
-      vertical-align: top;
-    }
-    th {
-      background: var(--surface-2);
-      text-align: left;
-      font-weight: 600;
-    }
-    .meal-cell {
-      min-width: 150px;
-      cursor: pointer;
-      transition: background 0.12s;
-    }
-    .meal-cell.disabled {
-      background: var(--disabled-bg);
-      color: var(--disabled-text);
-      cursor: not-allowed;
-      font-style: italic;
-    }
-    .meal-cell.mine {
-      background: var(--mine-bg);
-      box-shadow: inset 0 0 0 2px var(--mine-border);
-    }
-    .meal-counts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 6px;
-      font-size: 0.78rem;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: var(--surface-2);
-    }
-    .badge.mine { background: var(--primary-soft); color: var(--primary); }
-    .badge.guest { background: var(--accent-soft); color: var(--accent); }
-    .attendee-list { font-size: 0.78rem; color: var(--muted); }
-    .attendee-list .me { color: var(--text); font-weight: 700; }
-
-    /* Grids & Cards */
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .item-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: var(--surface);
-    }
-    .item-card.mine {
-      background: var(--mine-bg);
-      border-color: var(--mine-border);
-    }
-    .conflict {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid var(--danger);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-top: 6px;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      z-index: 60;
-      background: var(--text);
-      color: var(--surface);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.2s, transform 0.2s;
-      pointer-events: none;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    /* Modal */
-    dialog {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--text);
-      max-width: 520px;
-      width: calc(100% - 24px);
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
-    .field input, .field select { width: 100%; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-
-    /* Calendar */
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .cal-day {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      min-height: 92px;
-      padding: 6px;
-      font-size: 0.78rem;
-      background: var(--surface);
-    }
-    .cal-day.muted { opacity: 0.45; }
-    .cal-day.holiday { border-color: var(--warn); background: var(--warn-soft); }
-    .ev-chip {
-      margin-top: 3px;
-      padding: 2px 5px;
-      border-radius: 5px;
-      background: var(--surface-2);
-      font-size: 0.72rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .ev-chip.mine { background: var(--mine-bg); border-left: 3px solid var(--mine-border); font-weight: 600; }
-
-    @media (max-width: 640px) {
-      .cal-grid { gap: 3px; }
-      .cal-day { min-height: 70px; padding: 4px; }
-    }
+    .mine-card { box-shadow: inset 3px 0 0 #4f46e5; }
+    .dark .mine-card { box-shadow: inset 3px 0 0 #818cf8; }
+    .thin-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(100,116,139,.35); border-radius: 9999px; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <div>
-        <h1>DM BCN · 2026–2027</h1>
-        <small id="syncStatus">Modo local (localStorage) · Listo para Supabase</small>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-brand-500 selection:text-white">
+
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- PANTALLA INICIAL DE PERFIL -->
+  <div id="loginScreen" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-xl w-full p-6 sm:p-8 my-auto">
+      <div class="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+            DM BCN · 2026–2027
+          </span>
+          <h1 class="text-2xl font-bold mt-2">¿Quién eres hoy?</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Selecciona tu perfil para resaltar tus registros, apuntarte al comedor, a misa y gestionar la casa.
+          </p>
+        </div>
+        <button id="loginThemeBtn" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800" title="Cambiar tema">🌓</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Casa (8)</h2>
+          <div id="loginCasaGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Colaboradoras (3)</h2>
+          <div id="loginColabGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">PIN opcional (4 dígitos)</label>
+          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Ej. 1234"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Si tu perfil ya tiene PIN guardado, escríbelo para entrar.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Rol ligero (enfoque visual)</label>
+          <select id="loginRoleSelect"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="Convivencia">Convivencia (comidas, reservas, misa, Teresa)</option>
+            <option value="Organización">Organización (trimestres, cocina y lavandería)</option>
+            <option value="Cuidado de la casa">Cuidado de la casa (mantenimiento)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <label class="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input id="rememberSessionChk" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+          Recordar sesión en este dispositivo
+        </label>
+        <div class="flex items-center gap-2">
+          <button id="loginGuestBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Solo consultar</button>
+          <button id="loginEnterBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm">Entrar</button>
+        </div>
+      </div>
+      <p id="loginError" class="text-xs text-rose-600 dark:text-rose-400 mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- CABECERA PRINCIPAL -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm shrink-0">DM</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm sm:text-base truncate">DM BCN</span>
+            <span class="hidden sm:inline-flex text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">2026–2027</span>
+          </div>
+          <p id="headerRoleBadge" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Enfoque: Convivencia</p>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center flex-1 max-w-xs mx-4">
+        <input id="globalSearchInput" type="search" placeholder="Buscar en la casa..."
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <select id="headerUserSelect" aria-label="Cambiar perfil rápido"
+          class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs sm:text-sm font-medium max-w-[130px] sm:max-w-[170px] focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+        <button id="openDataModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Datos</button>
+        <button id="openHelpModalBtn" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">?</button>
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">🌓</button>
+        <button id="switchProfileBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Perfil</button>
       </div>
     </div>
-    <div class="header-controls" id="headerControls" style="display:none;">
-      <select id="quickProfileSelect" aria-label="Cambiar perfil rápido"></select>
-      <span class="pill role" id="headerRoleBadge">Convivencia</span>
-      <button id="themeToggle" title="Cambiar tema">🌓</button>
-      <button id="lockBtn" title="Cambiar perfil / bloquear">Salir</button>
-    </div>
+
+    <nav class="hidden lg:flex max-w-7xl mx-auto px-6 gap-1 pb-2 overflow-x-auto thin-scroll" id="desktopNav"></nav>
   </header>
 
-  <nav id="mainNav" style="display:none;">
-    <button data-tab="comedor" class="active">🍽️ Comedor</button>
-    <button data-tab="reservas">🚗 Reservas</button>
-    <button data-tab="calendario">📅 Calendario</button>
-    <button data-tab="trimestres">📆 Trimestres</button>
-    <button data-tab="cocina">🥬 Cocina y lavandería</button>
-    <button data-tab="mantenimiento">🛠️ Mantenimiento</button>
-    <button data-tab="datos">⚙️ Datos y GitHub</button>
-  </nav>
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-10">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div class="flex flex-wrap items-center gap-1.5" id="roleFilterBar">
+        <span class="text-xs text-slate-400 mr-1">Enfoque:</span>
+        <button data-role="Convivencia" class="role-pill px-3 py-1 rounded-full text-xs font-medium border">Convivencia</button>
+        <button data-role="Organización" class="role-pill px-3 py-1 rounded-full text-xs font-medium border">Organización</button>
+        <button data-role="Cuidado de la casa" class="role-pill px-3 py-1 rounded-full text-xs font-medium border">Cuidado de la casa</button>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> localStorage activo
+        </span>
+        <span id="activeUserHighlight" class="hidden sm:inline"></span>
+      </div>
+    </div>
 
-  <main id="appMain"></main>
+    <section id="tab-comedor" class="tab-panel space-y-4"></section>
+    <section id="tab-reservas" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-teresa" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-misa" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-calendario" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-trimestres" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-cocina" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-mantenimiento" class="tab-panel hidden space-y-4"></section>
+  </main>
 
-  <dialog id="mealDialog">
-    <form method="dialog" id="mealForm">
-      <h3 id="mealDialogTitle" style="margin-top:0;">Detalle de comida</h3>
-      <div class="field">
-        <label><input type="checkbox" id="mealAttending" /> Estoy apuntada / asistiré</label>
-      </div>
-      <div class="field">
-        <label for="mealGuests">Número de invitados</label>
-        <input type="number" id="mealGuests" min="0" max="20" value="0" />
-      </div>
-      <div class="field">
-        <label for="mealNote">Nota (hora, nombre invitado, dieta/alergia)</label>
-        <input type="text" id="mealNote" placeholder="Ej. Llega 14:30 · Invitado Juan · Sin gluten" />
-      </div>
-      <div class="modal-actions">
-        <button value="cancel">Cancelar</button>
-        <button type="submit" class="primary">Guardar</button>
-      </div>
-    </form>
-  </dialog>
+  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-8 text-[9px] font-medium"></nav>
 
-  <div class="toast" id="toast"></div>
+  <!-- MODAL DATOS -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-3xl w-full p-6 my-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Datos, JSON inicial, CSV y Supabase</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Edita el JSON inicial, importa/exporta CSV o configura sincronización.</p>
+        </div>
+        <button data-close="dataModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="exportJsonBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700">Exportar JSON</button>
+        <button id="applyJsonBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Guardar JSON editado</button>
+        <button id="resetSeedBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-300 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">Restaurar base precargada</button>
+        <label class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          Importar CSV/JSON
+          <input id="importFileInput" type="file" accept=".json,.csv" class="hidden" />
+        </label>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">JSON de estado (editable)</label>
+        <textarea id="jsonEditorArea" rows="10" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+      </div>
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+        <h4 class="text-sm font-semibold">Adaptador Supabase</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+          <input id="sbKeyInput" type="password" placeholder="anon public key" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+          <input id="sbTableInput" type="text" value="dm_bcn_state" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="saveSbConfigBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white">Guardar config Supabase</button>
+          <button id="pushSbBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">Subir estado</button>
+          <button id="pullSbBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">Descargar estado</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AYUDA -->
+  <div id="helpModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full p-6 my-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Ayuda y reglas de la casa</h3>
+        <button data-close="helpModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+        <p><strong>Comedor:</strong> Desayuno (lun–dom); Comida (lun, sáb, dom y festivos); Cena (lun–vie).</p>
+        <p><strong>Misa:</strong> 07:15 de ordinario; 08:45 sábados y vacaciones (22 dic – 7 ene); domingos desactivados por defecto (activables si hay misa); hora editable por día. Quórum mínimo: <strong>4 personas</strong>.</p>
+        <p><strong>Acompañando a Teresa:</strong> Calendario semanal de citas con posibilidad de apuntarse/quitarse como acompañante.</p>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // =========================================================================
-    // 1. CONSTANTES Y REGLAS DE ELEGIBILIDAD (COMEDOR DM BCN)
-    // =========================================================================
     const FESTIVOS_BCN = [
-      "2026-09-11", "2026-09-24", "2026-10-12", "2026-11-01",
-      "2026-12-06", "2026-12-08", "2026-12-25", "2026-12-26",
-      "2027-01-01", "2027-01-06", "2027-03-26", "2027-03-29",
-      "2027-05-01", "2027-05-17", "2027-06-24"
+      '2026-09-11','2026-09-24','2026-10-12','2026-11-01','2026-12-06','2026-12-08',
+      '2026-12-25','2026-12-26','2027-01-01','2027-01-06','2027-03-26','2027-03-29',
+      '2027-05-01','2027-06-24','2027-08-15'
     ];
 
-    const ROLES = ["Convivencia", "Organización", "Cuidado de la casa"];
+    const STORAGE_KEY = 'dm_bcn_2026_2027_state_v2';
+    const SESSION_KEY = 'dm_bcn_2026_2027_session_v2';
+    const SB_CFG_KEY = 'dm_bcn_2026_2027_sb_v1';
 
-    const PROFILES_SEED = [
-      { name: "Teresa", group: "Casa", role: "Convivencia", pin: "" },
-      { name: "María", group: "Casa", role: "Organización", pin: "" },
-      { name: "Lucía", group: "Casa", role: "Convivencia", pin: "" },
-      { name: "Lorli", group: "Casa", role: "Convivencia", pin: "" },
-      { name: "Esther", group: "Casa", role: "Convivencia", pin: "" },
-      { name: "Mariana", group: "Casa", role: "Organización", pin: "" },
-      { name: "Jenny", group: "Casa", role: "Cuidado de la casa", pin: "" },
-      { name: "Helen", group: "Casa", role: "Organización", pin: "" },
-      { name: "María Andrea", group: "Colaboradoras", role: "Convivencia", pin: "" },
-      { name: "Isa", group: "Colaboradoras", role: "Convivencia", pin: "" },
-      { name: "Lourdes", group: "Colaboradoras", role: "Convivencia", pin: "" }
+    const PERFILES_BASE = [
+      { name: 'Teresa', group: 'Casa', color: '#4f46e5' },
+      { name: 'María', group: 'Casa', color: '#0ea5e9' },
+      { name: 'Lucía', group: 'Casa', color: '#10b981' },
+      { name: 'Lorli', group: 'Casa', color: '#f59e0b' },
+      { name: 'Esther', group: 'Casa', color: '#ec4899' },
+      { name: 'Mariana', group: 'Casa', color: '#8b5cf6' },
+      { name: 'Jenny', group: 'Casa', color: '#14b8a6' },
+      { name: 'Helen', group: 'Casa', color: '#ef4444' },
+      { name: 'María Andrea', group: 'Colaboradora', color: '#6366f1' },
+      { name: 'Isa', group: 'Colaboradora', color: '#d97706' },
+      { name: 'Lulú', group: 'Colaboradora', color: '#059669' }
     ];
 
-    const SPACES = ["Salita de entrada", "Salita 3r piso", "Biblioteca", "Terraza"];
-    const CARS = ["Fabia (Skoda)", "Furgo", "Citroën (Gris)"];
-    const PROFILE_COLORS = {
-      "Teresa": "#0284c7",
-      "María": "#16a34a",
-      "Lucía": "#9333ea",
-      "Lorli": "#ea580c",
-      "Esther": "#db2777",
-      "Mariana": "#0d9488",
-      "Jenny": "#4f46e5",
-      "Helen": "#ca8a04",
-      "María Andrea": "#b45309",
-      "Isa": "#059669",
-      "Lourdes": "#c026d3"
-    };
+    const ESPACIOS_BASE = ['Salita de entrada', 'Salita 3r piso', 'Biblioteca', 'Terraza'];
+    const COCHES_BASE = ['Fabia (Skoda)', 'Furgo', 'Citroën (Gris)'];
+    const HOURS_GRID = [8,9,10,11,12,13,14,15,16,17,18,19,20,21];
 
-    function normalizeName(str) {
-      return String(str || "").trim().toLowerCase().split(/\s+/).filter(Boolean)
-        .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    function normalizeName(raw) {
+      if (!raw) return '';
+      const clean = String(raw).trim().replace(/\s+/g, ' ');
+      const map = {
+        'teresa': 'Teresa', 'maria': 'María', 'maría': 'María',
+        'lucia': 'Lucía', 'lucía': 'Lucía', 'lucy': 'Lucía',
+        'lorli': 'Lorli', 'esther': 'Esther', 'mariana': 'Mariana',
+        'jenny': 'Jenny', 'helen': 'Helen',
+        'maria andrea': 'María Andrea', 'maría andrea': 'María Andrea', 'ma andrea': 'María Andrea',
+        'isa': 'Isa', 'lourdes': 'Lulú', 'lulu': 'Lulú', 'lulú': 'Lulú'
+      };
+      return map[clean.toLowerCase()] || clean;
     }
-    function toISODate(d) {
-      const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+
+    function normalizeResource(raw) {
+      if (!raw) return '';
+      const l = String(raw).trim().toLowerCase();
+      if (l.includes('fabia')) return 'Fabia (Skoda)';
+      if (l.includes('furgo')) return 'Furgo';
+      if (l.includes('citro')) return 'Citroën (Gris)';
+      if (l.includes('entrada')) return 'Salita de entrada';
+      if (l.includes('3r')) return 'Salita 3r piso';
+      if (l.includes('biblio')) return 'Biblioteca';
+      if (l.includes('terraza')) return 'Terraza';
+      return raw.trim();
     }
+
+    function formatISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     function parseISO(iso) {
-      const [y, m, d] = String(iso).split("-").map(Number);
-      return new Date(y, (m || 1) - 1, d || 1);
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
     }
-    function isHoliday(iso) { return FESTIVOS_BCN.includes(iso); }
-    function isMealEligible(iso, mealType) {
-      const dow = parseISO(iso).getDay();
-      const holiday = isHoliday(iso);
-      if (mealType === "desayuno") return true;
-      if (mealType === "comida") return dow === 1 || dow === 6 || dow === 0 || holiday;
-      if (mealType === "cena") return dow >= 1 && dow <= 5;
-      return false;
-    }
+
     function getMonday(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      const day = d.getDay();
+      d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
       return d;
     }
 
-    const STORAGE_KEY = "dm_bcn_2026_2027_v2";
-    const SESSION_KEY = "dm_bcn_session_v2";
+    function isHoliday(iso) { return FESTIVOS_BCN.includes(iso); }
 
-    function createSeedData() {
-      const todayIso = toISODate(new Date());
+    function getMealEligibility(iso) {
+      const d = parseISO(iso);
+      const day = d.getDay();
+      const holiday = isHoliday(iso);
       return {
-        profiles: PROFILES_SEED,
-        meals: {
-          [todayIso]: {
-            desayuno: { Helen: { attending: true, guests: 0, note: "" }, Jenny: { attending: true, guests: 1, note: "Invitado visita" } },
-            comida: { Helen: { attending: true, guests: 0, note: "" } },
-            cena: { Lucía: { attending: true, guests: 0, note: "Llega 20:30" } }
+        desayuno: true,
+        comida: day === 1 || day === 6 || day === 0 || holiday,
+        cena: day >= 1 && day <= 5
+      };
+    }
+
+    // Regla de Misa:
+    // - 22 dic a 7 ene (vacaciones): 08:45 (domingos desactivados por defecto)
+    // - Sábados: 08:45
+    // - Domingos: sin misa por defecto (enabled: false, editable)
+    // - Resto: 07:15
+    function getDefaultMassConfig(iso) {
+      const d = parseISO(iso);
+      const dow = d.getDay();
+      const md = iso.slice(5); // MM-DD
+      const isVacation = (md >= '12-22' && md <= '12-31') || (md >= '01-01' && md <= '01-07');
+      if (dow === 0) return { enabled: false, time: '09:00', isVacation };
+      if (isVacation || dow === 6) return { enabled: true, time: '08:45', isVacation };
+      return { enabled: true, time: '07:15', isVacation: false };
+    }
+
+    function createSeedState() {
+      const todayISO = formatISO(new Date());
+      const monISO = formatISO(getMonday(new Date()));
+
+      const reservas = [
+        { id: 'r1', date: '2026-10-08', resource: 'Fabia (Skoda)', person: 'Lorli', slot: '18:00-19:30', note: '' },
+        { id: 'r2', date: '2026-10-08', resource: 'Furgo', person: 'Lorli', slot: '13:30-15:30', note: '' },
+        { id: 'r3', date: '2026-11-03', resource: 'Fabia (Skoda)', person: 'Teresa', slot: '19:00-20:00', note: '' },
+        { id: 'r4', date: '2026-11-03', resource: 'Furgo', person: 'Lorli', slot: '12:00-16:30', note: '' },
+        { id: 'r5', date: '2026-12-01', resource: 'Fabia (Skoda)', person: 'Teresa', slot: '18:30-19:30', note: '' },
+        { id: 'r6', date: '2026-12-01', resource: 'Fabia (Skoda)', person: 'Lucía', slot: '16:00-20:00', note: '' },
+        { id: 'r7', date: `${monISO}`, resource: 'Furgo', person: 'Mariana', slot: '08:00-18:00', note: 'Recurrente base' },
+        { id: `${todayISO}`, resource: 'Citroën (Gris)', person: 'Teresa', slot: '08:00-16:00', note: 'Recurrente base' }
+      ];
+
+      const start = new Date(2026, 8, 1);
+      const end = new Date(2027, 7, 31);
+      let recIdx = 100;
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const iso = formatISO(d);
+        const dow = d.getDay();
+        if (dow === 1 || dow === 5) reservas.push({ id: `rec-${recIdx++}`, date: iso, resource: 'Fabia (Skoda)', person: 'Lucía', slot: '08:00-15:30', note: 'Recurrente' });
+        if (dow >= 1 && dow <= 5) reservas.push({ id: `rec-${recIdx++}`, date: iso, resource: 'Furgo', person: 'Mariana', slot: '08:00-18:00', note: 'Recurrente' });
+        if (dow === 2 || dow === 3) reservas.push({ id: `rec-${recIdx++}`, date: iso, resource: 'Citroën (Gris)', person: 'Teresa', slot: '08:00-16:00', note: 'Recurrente' });
+      }
+
+      return {
+        pins: {},
+        festivos: [...FESTIVOS_BCN],
+        comedor: {
+          [`${todayISO}_desayuno_Teresa`]: { guests: 0, note: '' },
+          [`${todayISO}_desayuno_María`]: { guests: 1, note: 'Invitada' }
+        },
+        reservas,
+        citasTeresa: [
+          { id: 'ct-1', date: todayISO, time: '11:30', title: 'Revisión médica', place: 'Clínica', note: 'Traer informes', companions: ['María', 'Lulú'] },
+          { id: 'ct-2', date: formatISO(new Date(Date.now() + 2 * 86400000)), time: '17:00', title: 'Fisioterapia', place: 'Centro', note: '', companions: ['Lorli'] }
+        ],
+        misa: {
+          days: {
+            // iso: { enabled, time, attendees: [], note }
+            [todayISO]: { enabled: true, time: '07:15', attendees: ['Teresa', 'María', 'Lucía', 'Helen'], note: '' }
           }
         },
-        reservations: [
-          { id: "r1", category: "coche", resource: "Furgo", date: "2026-10-05", slot: "09:00-13:00", label: "Recurrente Mariana", owner: "Mariana" },
-          { id: "r2", category: "coche", resource: "Citroën (Gris)", date: "2026-10-06", slot: "todo el día", label: "Recurrente Teresa", owner: "Teresa" },
-          { id: "r3", category: "coche", resource: "Fabia (Skoda)", date: "2026-10-07", slot: "PM Filoi", label: "Recurrente Lucía", owner: "Lucía" }
+        eventos: [
+          { id: 'e1', date: '2026-09-03', endDate: '2026-09-03', type: 'Cumpleaños', title: 'Cumple María', person: 'María', resource: 'Salita de entrada' },
+          { id: 'e2', date: '2026-09-04', endDate: '2026-09-06', type: 'Ausencia', title: 'Teresa en Madrid', person: 'Teresa', resource: '' }
         ],
-        events: [
-          { id: "e1", date: "2026-12-21", type: "TC", title: "Tarde Comunitaria (14:45 comida, 16:00 adoración, 16:30-18:10)", person: "Casa", resource: "Salita de entrada" }
+        trimestres: [
+          {
+            id: 't1', periodo: 'Oct-Dic', encargadas: ['Helen', 'Jenny'],
+            items: [
+              { fecha: 'Dom 4 Oct', actividad: 'Misa por difuntas CRC', explicacion: 'Intención comunitaria', responsable: 'Helen', ausentes: '' },
+              { fecha: 'Lun 5 Oct', actividad: 'TC y calendario noviembre', explicacion: 'Preparar reflexión', responsable: 'Jenny', ausentes: '' }
+            ]
+          },
+          { id: 't2', periodo: 'Ene-Mar', encargadas: ['Mariana', 'María'], items: [{ fecha: 'Ene 2027', actividad: 'Inicio trimestre', explicacion: 'Revisión de encargos', responsable: 'Mariana', ausentes: '' }] },
+          { id: 't3', periodo: 'Abr-Jun', encargadas: ['Esther', 'Lorli', 'Lucía'], items: [{ fecha: 'Abr 2027', actividad: 'Pascua y equipos', explicacion: 'Turnos de cocina', responsable: 'Esther', ausentes: '' }] }
         ],
-        quarters: [
-          { id: "q1", name: "Oct–Dic 2026", leads: ["Helen", "Jenny"], activities: [{ title: "Adviento y Navidad comunitaria", notes: "Ambientación", owner: "Helen", absent: [] }] },
-          { id: "q2", name: "Ene–Mar 2027", leads: ["Mariana", "María"], activities: [{ title: "Balance primer trimestre", notes: "Revisión cuadrantes", owner: "Mariana", absent: [] }] },
-          { id: "q3", name: "Abr–Jun 2027", leads: ["Esther", "Lorli", "Lucía"], activities: [{ title: "Cierre de curso 26-27", notes: "Preparación verano", owner: "Esther", absent: [] }] }
-        ],
-        kitchenLaundry: {
-          kitchenTeam: ["Helen", "María", "Lorli", "Esther", "Isa", "Lourdes"],
-          laundryTeam: ["Mariana", "Lucía", "Teresa", "María Andrea", "Jenny"],
-          schedule: [
-            { day: "Lunes", breakfast: "Helen", lunch: "TC / Cada quien se prepara su comida", dinner: "Lorli (suplente: Isa)" },
-            { day: "Martes", breakfast: "María", lunch: "Cada quien se prepara su comida", dinner: "Esther (suplente: Isa)" },
-            { day: "Miércoles", breakfast: "Lorli", lunch: "Cada quien se prepara su comida", dinner: "Helen (suplente: Isa)" },
-            { day: "Jueves", breakfast: "Esther", lunch: "Cada quien se prepara su comida", dinner: "María (suplente: Isa)" },
-            { day: "Viernes", breakfast: "Isa", lunch: "Cada quien se prepara su comida", dinner: "Lourdes (suplente: Isa)" },
-            { day: "Sábado", breakfast: "Lourdes", lunch: "Equipo finde", dinner: "Libre / Frío" },
-            { day: "Domingo", breakfast: "Helen", lunch: "Equipo finde", dinner: "Libre / Frío" }
-          ],
-          laundryTasks: [
-            { task: "Lavadoras principales y tender", owner: "Mariana", notes: "Revisar ropa de cama" }
+        cocina: {
+          equipoCocina: ['Helen', 'María', 'Lorli', 'Esther', 'Isa', 'Lulú'],
+          equipoLavanderia: ['Mariana', 'Lucía', 'Teresa', 'María Andrea', 'Jenny'],
+          suplenciaCena: 'Isa* (Suplente de cenas)',
+          cuadrante: {
+            Lunes: { desayuno: 'Jenny', comida: 'TC 14:45 / Equipo', cena: 'María' },
+            Martes: { desayuno: 'María Andrea', comida: 'Cada quien', cena: 'Lorli' },
+            Miércoles: { desayuno: 'Esther', comida: 'Cada quien', cena: 'Helen' },
+            Jueves: { desayuno: 'Mariana', comida: 'Cada quien', cena: 'Esther' },
+            Viernes: { desayuno: 'Teresa', comida: 'Cada quien', cena: 'Lulú' },
+            Sábado: { desayuno: 'Lucía', comida: 'Equipo Cocina', cena: 'Libre' },
+            Domingo: { desayuno: 'Lorli', comida: 'Equipo Lavandería', cena: 'Libre' }
+          },
+          lavanderiaNotas: 'Lavadoras por la mañana; tender en terraza si hace sol.',
+          findes: [
+            { fecha: 'Sáb 5 Sep', encargo: 'Equipo Cocina' },
+            { fecha: 'Dom 6 Sep', encargo: 'Equipo Lavandería' }
           ]
         },
-        maintenance: [
-          { id: "m1", title: "Persiana atascada despacho", location: "3r piso", description: "No sube del todo", link: "", priority: "Media", reportedBy: "Helen", assignedTo: "Fran", status: "pendiente", materialStatus: "Por comprar", notes: "", closingComment: "" }
-        ],
-        supabaseConfig: { url: "", anonKey: "", enabled: false }
+        mantenimiento: [
+          { id: 'm1', title: 'Limpiar pared del sagrario', location: 'Capilla', description: 'Limpieza superficial', priority: 'Baja', reportedBy: 'Helen', assignedTo: 'Carmen', status: 'Resuelto', material: 'No es necesario', notes: '', closingComment: 'Completado.' },
+          { id: 'm2', title: 'Gotera y María Andrea', location: 'Pasillo', description: 'Revisar filtración', priority: 'Urgente', reportedBy: 'María Andrea', assignedTo: 'Fran', status: 'En curso', material: 'Comprado', notes: '', closingComment: '' }
+        ]
       };
     }
 
-    function loadData() {
+    function migrateState(raw) {
+      const seed = createSeedState();
+      const s = { ...seed, ...raw };
+      s.citasTeresa = Array.isArray(raw.citasTeresa) ? raw.citasTeresa : seed.citasTeresa;
+      s.misa = raw.misa && raw.misa.days ? raw.misa : seed.misa;
+      if (s.cocina) {
+        s.cocina.equipoCocina = (s.cocina.equipoCocina || []).map(normalizeName);
+        s.cocina.equipoLavanderia = (s.cocina.equipoLavanderia || []).map(normalizeName);
+        if (s.cocina.cuadrante) {
+          Object.values(s.cocina.cuadrante).forEach(row => {
+            if (row.desayuno) row.desayuno = normalizeName(row.desayuno);
+            if (row.cena) row.cena = normalizeName(row.cena);
+          });
+        }
+      }
+      return s;
+    }
+
+    let state = (() => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          const seed = createSeedData();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-          return seed;
-        }
-        return JSON.parse(raw);
-      } catch { return createSeedData(); }
+        if (raw) return migrateState(JSON.parse(raw));
+      } catch (e) {}
+      const seed = createSeedState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    })();
+
+    let session = (() => {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed.user) parsed.user = normalizeName(parsed.user);
+        return parsed;
+      } catch (e) { return null; }
+    })();
+
+    let activeTab = 'comedor';
+    let weekOffset = 0;
+    let resWeekOffset = 0;
+    let resResourceFilter = 'ALL';
+    let teresaWeekOffset = 0;
+    let misaWeekOffset = 0;
+    let calMonthOffset = 0;
+    let activeQuarterId = 't1';
+    let searchQuery = '';
+
+    function saveState(nextState = state, showToast = true) {
+      state = nextState;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (showToast) toast('Cambios guardados en localStorage', 'success');
     }
 
-    let appData = loadData();
-    let currentUser = null;
-    let activeTab = "comedor";
-    let weekAnchor = getMonday(new Date());
-    let calMonth = new Date(2026, 11, 1);
-    let editingMeal = null;
-
-    function saveData(msg = "Guardado") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      showToast(msg);
-    }
-    function showToast(text) {
-      const el = document.getElementById("toast");
-      el.textContent = text;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
-    }
-    function applyTheme() {
-      document.documentElement.setAttribute("data-theme", localStorage.getItem("dm_bcn_theme") || "light");
-    }
-    function setSession(profileName, roleOverride) {
-      const norm = normalizeName(profileName);
-      const found = appData.profiles.find(p => normalizeName(p.name) === norm) || { name: norm, group: "Casa", role: "Convivencia" };
-      currentUser = { ...found, role: roleOverride || found.role || "Convivencia" };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      document.getElementById("headerControls").style.display = "flex";
-      document.getElementById("mainNav").style.display = "flex";
-      syncHeaderUser();
-      render();
-    }
-    function syncHeaderUser() {
-      const sel = document.getElementById("quickProfileSelect");
-      sel.innerHTML = appData.profiles.map(p => `<option value="${p.name}" ${p.name === currentUser.name ? "selected" : ""}>${p.name} (${p.group})</option>`).join("");
-      document.getElementById("headerRoleBadge").textContent = currentUser.role;
+    function saveSession(sess, remember = true) {
+      session = sess;
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      if (sess) (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(sess));
     }
 
-    function renderProfileGate() {
-      document.getElementById("headerControls").style.display = "none";
-      document.getElementById("mainNav").style.display = "none";
-      document.getElementById("appMain").innerHTML = `
-        <div class="card gate">
-          <span class="pill holiday">DM BCN · 2026–2027</span>
-          <h2 style="margin:10px 0 4px;">Organización de la Casa</h2>
-          <p style="color:var(--muted);margin-top:0;">Elige tu perfil para entrar. Sustituye los 4 Excels y centraliza el comedor.</p>
-          <div class="profile-grid" id="gateProfiles">
-            ${appData.profiles.map(p => `
-              <button type="button" class="profile-btn" data-name="${p.name}">
-                <strong><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${PROFILE_COLORS[p.name] || 'var(--primary)'};margin-right:6px;"></span>${p.name}</strong>
-                <small style="color:var(--muted);">${p.group} · ${p.role}</small>
-              </button>
-            `).join("")}
-          </div>
-          <div class="grid-2">
-            <div class="field"><label for="gateRole">Rol ligero</label><select id="gateRole">${ROLES.map(r => `<option value="${r}">${r}</option>`).join("")}</select></div>
-            <div class="field"><label for="gatePin">PIN opcional (4 dígitos)</label><input type="password" id="gatePin" maxlength="4" inputmode="numeric" placeholder="Opcional" /></div>
-          </div>
-          <div class="toolbar">
-            <label><input type="checkbox" id="rememberSession" checked /> Recordar sesión</label>
-            <button type="button" class="primary" id="enterAppBtn">Entrar</button>
-          </div>
-        </div>
-      `;
-      let selected = appData.profiles[0].name;
-      const updateSel = () => {
-        document.querySelectorAll("#gateProfiles .profile-btn").forEach(btn => btn.classList.toggle("selected", btn.dataset.name === selected));
-      };
-      updateSel();
-      document.querySelectorAll("#gateProfiles .profile-btn").forEach(btn => btn.addEventListener("click", () => { selected = btn.dataset.name; updateSel(); }));
-      document.getElementById("enterAppBtn").addEventListener("click", () => {
-        const prof = appData.profiles.find(p => p.name === selected);
-        const pin = document.getElementById("gatePin").value.trim();
-        if (prof?.pin && prof.pin !== pin) return showToast("PIN incorrecto");
-        setSession(selected, document.getElementById("gateRole").value);
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warn: 'bg-amber-600 text-white', info: 'bg-slate-800 text-white' };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3200);
+    }
+
+    function isMine(person) {
+      return session && session.user && normalizeName(person) === normalizeName(session.user);
+    }
+
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      localStorage.setItem('dm_bcn_theme', dark ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('dm_bcn_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(saved ? saved === 'dark' : prefersDark);
+    }
+
+    const TABS = [
+      { id: 'comedor', label: 'Comedor', short: 'Comedor', icon: '🍽️', role: 'Convivencia' },
+      { id: 'reservas', label: 'Reservas', short: 'Reservas', icon: '🚗', role: 'Convivencia' },
+      { id: 'teresa', label: 'Acompañando a Teresa', short: 'Teresa', icon: '🩺', role: 'Convivencia' },
+      { id: 'misa', label: 'Misa', short: 'Misa', icon: '🕯️', role: 'Convivencia' },
+      { id: 'calendario', label: 'Calendario', short: 'Calend.', icon: '📅', role: 'Convivencia' },
+      { id: 'trimestres', label: 'Trimestres', short: 'Trim.', icon: '📆', role: 'Organización' },
+      { id: 'cocina', label: 'Cocina y Lav.', short: 'Cocina', icon: '🥬', role: 'Organización' },
+      { id: 'mantenimiento', label: 'Mantenimiento', short: 'Averías', icon: '🛠️', role: 'Cuidado de la casa' }
+    ];
+
+    function renderNav() {
+      const currentRole = session?.role || 'Convivencia';
+      document.getElementById('desktopNav').innerHTML = TABS.map(t => {
+        const active = t.id === activeTab;
+        const focus = t.role === currentRole;
+        return `
+          <button data-tab="${t.id}" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition ${
+            active ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <span>${t.icon}</span><span>${t.label}</span>
+            ${focus && !active ? '<span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>' : ''}
+          </button>`;
+      }).join('');
+
+      document.getElementById('mobileNav').innerHTML = TABS.map(t => {
+        const active = t.id === activeTab;
+        return `
+          <button data-tab="${t.id}" class="nav-tab py-2 flex flex-col items-center justify-center gap-0.5 ${
+            active ? 'text-brand-600 dark:text-brand-400 font-semibold bg-brand-50/70 dark:bg-brand-950/50' : 'text-slate-500 dark:text-slate-400'
+          }">
+            <span class="text-sm leading-none">${t.icon}</span>
+            <span class="truncate max-w-full px-0.5">${t.short}</span>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.onclick = () => { activeTab = btn.dataset.tab; renderAll(); };
+      });
+
+      document.querySelectorAll('.role-pill').forEach(pill => {
+        const isSel = pill.dataset.role === currentRole;
+        pill.className = `role-pill px-3 py-1 rounded-full text-xs font-medium border transition ${
+          isSel ? 'bg-brand-600 text-white border-brand-600' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
       });
     }
 
-    function renderComedor() {
-      const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(weekAnchor); d.setDate(d.getDate() + i); return d; });
-      const dayNames = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-      const mealTypes = [{ key: "desayuno", label: "Desayuno" }, { key: "comida", label: "Comida" }, { key: "cena", label: "Cena" }];
-      const todayIso = toISODate(new Date());
-      const tomorrowIso = toISODate(new Date(Date.now() + 86400000));
+    let selectedLoginUser = null;
+    function renderLoginGrid() {
+      const makeBtn = (p) => {
+        const sel = selectedLoginUser === p.name;
+        return `
+          <button type="button" data-user="${p.name}" class="login-user-btn px-3 py-2.5 rounded-xl text-sm font-medium border text-left flex items-center gap-2 transition ${
+            sel ? 'border-brand-600 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-200 ring-2 ring-brand-500/30' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+          }">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
+            <span class="truncate">${p.name}</span>
+          </button>`;
+      };
+      document.getElementById('loginCasaGrid').innerHTML = PERFILES_BASE.filter(p => p.group === 'Casa').map(makeBtn).join('');
+      document.getElementById('loginColabGrid').innerHTML = PERFILES_BASE.filter(p => p.group === 'Colaboradora').map(makeBtn).join('');
+      document.querySelectorAll('.login-user-btn').forEach(b => {
+        b.onclick = () => { selectedLoginUser = b.dataset.user; document.getElementById('loginError').classList.add('hidden'); renderLoginGrid(); };
+      });
+    }
 
-      document.getElementById("appMain").innerHTML = `
-        <div class="card">
-          <div class="toolbar">
-            <div class="toolbar-group">
-              <button id="prevWeek">◀ Semana ant.</button>
-              <button id="goToday">Hoy</button>
-              <button id="goTomorrow">Mañana</button>
-              <button id="nextWeek">Semana sig. ▶</button>
+    function openLoginModal() {
+      selectedLoginUser = session?.user || 'Teresa';
+      document.getElementById('loginRoleSelect').value = session?.role || 'Convivencia';
+      document.getElementById('loginPinInput').value = '';
+      renderLoginGrid();
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function renderHeaderSession() {
+      const sel = document.getElementById('headerUserSelect');
+      sel.innerHTML = `<option value="">Invitado (consulta)</option>` +
+        PERFILES_BASE.map(p => `<option value="${p.name}" ${session?.user === p.name ? 'selected' : ''}>${p.name}</option>`).join('');
+      document.getElementById('headerRoleBadge').textContent = `Enfoque: ${session?.role || 'Convivencia'}`;
+      document.getElementById('activeUserHighlight').textContent = session?.user ? `Tus registros resaltados: ${session.user}` : 'Modo consulta';
+    }
+
+    function getWeekDays(offset) {
+      const mon = getMonday(new Date());
+      mon.setDate(mon.getDate() + offset * 7);
+      return Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(mon);
+        d.setDate(d.getDate() + i);
+        return d;
+      });
+    }
+
+    // 1. COMEDOR
+    function renderComedor() {
+      const container = document.getElementById('tab-comedor');
+      const days = getWeekDays(weekOffset);
+      const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      const currentUser = session?.user || '';
+      const mealLabels = { desayuno: 'Desayuno', comida: 'Comida', cena: 'Cena' };
+
+      const cardsHtml = days.map((d, idx) => {
+        const iso = formatISO(d);
+        const elig = getMealEligibility(iso);
+        const holiday = isHoliday(iso);
+        const isToday = iso === formatISO(new Date());
+
+        const mealsHtml = ['desayuno', 'comida', 'cena'].map(meal => {
+          if (!elig[meal]) return `<div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-2.5 text-center text-[11px] text-slate-400">${mealLabels[meal]} · No aplica</div>`;
+          const attendees = PERFILES_BASE.filter(p => state.comedor[`${iso}_${meal}_${p.name}`]);
+          const houseCount = attendees.length;
+          const guestCount = attendees.reduce((acc, p) => acc + (Number(state.comedor[`${iso}_${meal}_${p.name}`]?.guests) || 0), 0);
+          const mineEntry = currentUser ? state.comedor[`${iso}_${meal}_${currentUser}`] : null;
+          const isChecked = Boolean(mineEntry);
+
+          return `
+            <div class="rounded-xl border p-2.5 space-y-2 ${isChecked ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-950/40 mine-card' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-semibold">${mealLabels[meal]}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${houseCount}+${guestCount}=${houseCount + guestCount}</span>
+              </div>
+              <button type="button" data-meal-toggle="${iso}|${meal}" class="w-full py-1.5 rounded-lg text-xs font-semibold ${isChecked ? 'bg-brand-600 text-white hover:bg-brand-700' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'}">${isChecked ? '✓ Apuntada' : '+ Apuntarme'}</button>
+              ${isChecked ? `
+                <div class="flex items-center gap-1.5">
+                  <label class="text-[10px] text-slate-500">Invitados:</label>
+                  <input type="number" min="0" max="20" value="${mineEntry.guests || 0}" data-meal-guests="${iso}|${meal}" class="w-14 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-xs" />
+                </div>
+                <input type="text" value="${mineEntry.note || ''}" placeholder="Nota..." data-meal-note="${iso}|${meal}" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px]" />
+              ` : ''}
+              <div class="flex flex-wrap gap-1">
+                ${attendees.map(p => {
+                  const e = state.comedor[`${iso}_${meal}_${p.name}`];
+                  return `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${p.name === currentUser ? 'bg-brand-600 text-white font-semibold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${p.name}${e.guests ? ` +${e.guests}` : ''}${e.note ? ` (${e.note})` : ''}</span>`;
+                }).join('') || '<span class="text-[10px] text-slate-400">Sin apuntadas</span>'}
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border ${isToday ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200 dark:border-slate-800'} bg-slate-50/70 dark:bg-slate-900/60 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm flex items-center gap-1.5"><span>${dayNames[idx]} ${d.getDate()}</span>${isToday ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-brand-600 text-white">Hoy</span>' : ''}</div>
+                <div class="text-[11px] text-slate-500">${iso}</div>
+              </div>
+              ${holiday ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Festivo</span>' : ''}
             </div>
-            <div class="toolbar-group">
-              <button id="markMyWeek" class="primary">Marcar mi semana</button>
-              <button id="clearMyWeek">Limpiar mi semana</button>
-              <button id="exportMealsCsv">Exportar CSV</button>
+            <div class="space-y-2">${mealsHtml}</div>
+          </div>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">Comedor (TeamPulse)</h2>
+              <p class="text-xs text-slate-500">Desayunos: lun–dom · Comidas: lun, sáb, dom y festivos · Cenas: lun–vie.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="mealPrevWeek" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700">← Sem.</button>
+              <button id="mealTodayBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
+              <button id="mealNextWeek" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700">Sem. →</button>
             </div>
           </div>
-          <div class="comedor-table-wrap">
-            <table>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">${cardsHtml}</div>
+        </div>`;
+
+      document.getElementById('mealPrevWeek').onclick = () => { weekOffset--; renderComedor(); };
+      document.getElementById('mealNextWeek').onclick = () => { weekOffset++; renderComedor(); };
+      document.getElementById('mealTodayBtn').onclick = () => { weekOffset = 0; renderComedor(); };
+
+      container.querySelectorAll('[data-meal-toggle]').forEach(btn => {
+        btn.onclick = () => {
+          if (!currentUser) return toast('Selecciona tu perfil primero', 'warn');
+          const [iso, meal] = btn.dataset.mealToggle.split('|');
+          const key = `${iso}_${meal}_${currentUser}`;
+          if (state.comedor[key]) delete state.comedor[key];
+          else state.comedor[key] = { guests: 0, note: '' };
+          saveState(state);
+          renderComedor();
+        };
+      });
+      container.querySelectorAll('[data-meal-guests]').forEach(inp => {
+        inp.onchange = () => {
+          const [iso, meal] = inp.dataset.mealGuests.split('|');
+          const key = `${iso}_${meal}_${currentUser}`;
+          if (state.comedor[key]) { state.comedor[key].guests = Math.max(0, parseInt(inp.value, 10) || 0); saveState(state); renderComedor(); }
+        };
+      });
+      container.querySelectorAll('[data-meal-note]').forEach(inp => {
+        inp.onchange = () => {
+          const [iso, meal] = inp.dataset.mealNote.split('|');
+          const key = `${iso}_${meal}_${currentUser}`;
+          if (state.comedor[key]) { state.comedor[key].note = inp.value.trim(); saveState(state); }
+        };
+      });
+    }
+
+    // 2. RESERVAS (Calendario semanal + formulario)
+    function parseTimeRange(slot) {
+      const m = String(slot || '').match(/(\d{1,2})[:.](\d{2}).*?(\d{1,2})[:.](\d{2})/);
+      if (!m) return null;
+      const s = Number(m[1]) * 60 + Number(m[2]);
+      const e = Number(m[3]) * 60 + Number(m[4]);
+      return e > s ? [s, e] : null;
+    }
+
+    function reservaCoversHour(r, hour) {
+      const slot = String(r.slot || '').toLowerCase();
+      if (slot.includes('todo el dia') || slot.includes('todo el día')) return true;
+      const range = parseTimeRange(r.slot);
+      if (range) return hour * 60 < range[1] && (hour + 1) * 60 > range[0];
+      const m = slot.match(/(\d{1,2})[:.](\d{2})/);
+      return m ? Number(m[1]) === hour : false;
+    }
+
+    function renderReservas() {
+      const container = document.getElementById('tab-reservas');
+      const allRes = [...COCHES_BASE, ...ESPACIOS_BASE];
+      const days = getWeekDays(resWeekOffset);
+      const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      const resourcesToShow = resResourceFilter === 'ALL' ? allRes : [resResourceFilter];
+      const todayISO = formatISO(new Date());
+
+      const gridRows = HOURS_GRID.map(h => {
+        const label = `${String(h).padStart(2, '0')}:00`;
+        const cells = days.map(d => {
+          const iso = formatISO(d);
+          const matching = state.reservas.filter(r =>
+            r.date === iso &&
+            (resResourceFilter === 'ALL' || r.resource === resResourceFilter) &&
+            reservaCoversHour(r, h)
+          );
+          return `
+            <td class="border border-slate-200 dark:border-slate-800 p-1 align-top min-w-[110px] h-14 hover:bg-brand-50/40 dark:hover:bg-brand-950/20 cursor-pointer"
+                data-quick-res="${iso}|${label}" title="Clic para reservar a las ${label}">
+              <div class="space-y-0.5">
+                ${matching.map(r => {
+                  const prof = PERFILES_BASE.find(p => p.name === r.person);
+                  const bg = prof ? prof.color : '#4f46e5';
+                  const shortRes = resResourceFilter === 'ALL' ? r.resource.split(' ')[0] + ' · ' : '';
+                  return `<div class="text-[10px] leading-tight px-1.5 py-0.5 rounded text-white font-medium truncate" style="background:${bg}">${shortRes}${r.person} (${r.slot})</div>`;
+                }).join('')}
+              </div>
+            </td>`;
+        }).join('');
+        return `<tr><td class="border border-slate-200 dark:border-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-500 bg-slate-50 dark:bg-slate-900/70 sticky left-0">${label}</td>${cells}</tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">Reservas — Calendario semanal</h2>
+              <p class="text-xs text-slate-500">Mira quién tiene cada coche o sala por horas. Haz clic en cualquier hueco para reservar.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="resGridFilter" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium">
+                <option value="ALL" ${resResourceFilter === 'ALL' ? 'selected' : ''}>Todos (Coches y salas)</option>
+                ${allRes.map(r => `<option value="${r}" ${resResourceFilter === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+              <button id="resPrevWeek" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">← Sem.</button>
+              <button id="resTodayWeek" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
+              <button id="resNextWeek" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">Sem. →</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto thin-scroll">
+            <table class="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th>Franja</th>
-                  ${days.map((d, idx) => {
-                    const iso = toISODate(d);
-                    const hol = isHoliday(iso);
-                    const tag = iso === todayIso ? " · HOY" : iso === tomorrowIso ? " · MAÑANA" : "";
-                    return `<th>${dayNames[idx]} ${d.getDate()}/${d.getMonth() + 1}${tag}${hol ? `<div class="pill holiday" style="margin-top:4px;">Festivo</div>` : ""}</th>`;
-                  }).join("")}
+                  <th class="border border-slate-200 dark:border-slate-800 px-2 py-2 text-[11px] text-slate-400 bg-slate-50 dark:bg-slate-900 sticky left-0">Hora</th>
+                  ${days.map((d, i) => {
+                    const iso = formatISO(d);
+                    return `<th class="border border-slate-200 dark:border-slate-800 px-2 py-2 text-xs font-bold ${iso === todayISO ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-200' : 'bg-slate-50 dark:bg-slate-900'}">${dayNames[i]} ${d.getDate()}/${d.getMonth() + 1}</th>`;
+                  }).join('')}
                 </tr>
               </thead>
-              <tbody>
-                ${mealTypes.map(mt => `
-                  <tr>
-                    <th>${mt.label}</th>
-                    ${days.map(d => {
-                      const iso = toISODate(d);
-                      if (!isMealEligible(iso, mt.key)) return `<td class="meal-cell disabled">No aplica</td>`;
-                      const slotData = appData.meals[iso]?.[mt.key] || {};
-                      const entries = Object.entries(slotData).filter(([, v]) => v?.attending);
-                      const houseCount = entries.length;
-                      const guestCount = entries.reduce((s, [, v]) => s + (Number(v.guests) || 0), 0);
-                      const isMine = Boolean(slotData[currentUser.name]?.attending);
-                      return `
-                        <td class="meal-cell ${isMine ? "mine" : ""}" data-iso="${iso}" data-meal="${mt.key}">
-                          <div class="meal-counts">
-                            <span class="badge">Total: ${houseCount + guestCount}</span>
-                            <span class="badge ${isMine ? "mine" : ""}">Casa: ${houseCount}</span>
-                            ${guestCount > 0 ? `<span class="badge guest">Inv: ${guestCount}</span>` : ""}
-                          </div>
-                          <div class="attendee-list">${entries.map(([n, v]) => `${n}${v.guests ? ` +${v.guests} inv.` : ""}${v.note ? ` (${v.note})` : ""}`).join(", ") || "Sin apuntadas"}</div>
-                          <button type="button" class="ghost edit-meal-btn" data-iso="${iso}" data-meal="${mt.key}" style="padding:2px 6px;font-size:0.74rem;margin-top:4px;">✏️ Invitado / nota</button>
-                        </td>`;
-                    }).join("")}
-                  </tr>`).join("")}
-              </tbody>
+              <tbody>${gridRows}</tbody>
             </table>
           </div>
         </div>
-      `;
-      document.getElementById("prevWeek").onclick = () => { weekAnchor.setDate(weekAnchor.getDate() - 7); render(); };
-      document.getElementById("nextWeek").onclick = () => { weekAnchor.setDate(weekAnchor.getDate() + 7); render(); };
-      document.getElementById("goToday").onclick = () => { weekAnchor = getMonday(new Date()); render(); };
-      document.getElementById("goTomorrow").onclick = () => { weekAnchor = getMonday(new Date(Date.now() + 86400000)); render(); };
-      document.getElementById("markMyWeek").onclick = () => {
-        days.forEach(d => { const iso = toISODate(d); appData.meals[iso] = appData.meals[iso] || {}; mealTypes.forEach(mt => { if (!isMealEligible(iso, mt.key)) return; appData.meals[iso][mt.key] = appData.meals[iso][mt.key] || {}; const prev = appData.meals[iso][mt.key][currentUser.name] || { guests: 0, note: "" }; appData.meals[iso][mt.key][currentUser.name] = { ...prev, attending: true }; }); });
-        saveData("Semana marcada"); render();
-      };
-      document.getElementById("clearMyWeek").onclick = () => {
-        days.forEach(d => { const iso = toISODate(d); mealTypes.forEach(mt => { if (appData.meals[iso]?.[mt.key]?.[currentUser.name]) delete appData.meals[iso][mt.key][currentUser.name]; }); });
-        saveData("Semana limpiada"); render();
-      };
-      document.getElementById("exportMealsCsv").onclick = () => {
-        const rows = [["fecha", "franja", "persona", "asiste", "invitados", "nota"]];
-        Object.entries(appData.meals).forEach(([iso, meals]) => Object.entries(meals).forEach(([meal, people]) => Object.entries(people).forEach(([person, v]) => { if (v.attending || v.guests) rows.push([iso, meal, person, v.attending ? "si" : "no", v.guests || 0, v.note || ""]); })));
-        const blob = new Blob([rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "comedor-dm-bcn.csv"; a.click();
-      };
-      document.querySelectorAll(".meal-cell:not(.disabled)").forEach(cell => cell.addEventListener("click", (e) => {
-        if (e.target.closest(".edit-meal-btn")) return;
-        const { iso, meal } = cell.dataset;
-        appData.meals[iso] = appData.meals[iso] || {};
-        appData.meals[iso][meal] = appData.meals[iso][meal] || {};
-        const cur = appData.meals[iso][meal][currentUser.name] || { attending: false, guests: 0, note: "" };
-        appData.meals[iso][meal][currentUser.name] = { ...cur, attending: !cur.attending };
-        saveData(!cur.attending ? "Apuntada" : "Desapuntada"); render();
-      }));
-      document.querySelectorAll(".edit-meal-btn").forEach(btn => btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const { iso, meal } = btn.dataset;
-        const cur = appData.meals[iso]?.[meal]?.[currentUser.name] || { attending: true, guests: 0, note: "" };
-        editingMeal = { iso, meal };
-        document.getElementById("mealDialogTitle").textContent = `${meal.toUpperCase()} · ${iso} (${currentUser.name})`;
-        document.getElementById("mealAttending").checked = Boolean(cur.attending);
-        document.getElementById("mealGuests").value = cur.guests || 0;
-        document.getElementById("mealNote").value = cur.note || "";
-        document.getElementById("mealDialog").showModal();
-      }));
-    }
 
-    document.getElementById("mealForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!editingMeal) return;
-      const { iso, meal } = editingMeal;
-      appData.meals[iso] = appData.meals[iso] || {};
-      appData.meals[iso][meal] = appData.meals[iso][meal] || {};
-      appData.meals[iso][meal][currentUser.name] = {
-        attending: document.getElementById("mealAttending").checked,
-        guests: Math.max(0, Number(document.getElementById("mealGuests").value) || 0),
-        note: document.getElementById("mealNote").value.trim()
-      };
-      document.getElementById("mealDialog").close();
-      saveData("Comida actualizada"); render();
-    });
-
-    function renderReservas() {
-      const allResources = [...SPACES.map(r => ({ category: "espacio", resource: r })), ...CARS.map(r => ({ category: "coche", resource: r }))];
-      const sorted = [...appData.reservations].sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
-      document.getElementById("appMain").innerHTML = `
-        <div class="card">
-          <h3 style="margin-top:0;">Nueva reserva</h3>
-          <form id="resForm" class="grid-3">
-            <div class="field"><label>Recurso</label><select id="resResource">${allResources.map(r => `<option value="${r.category}|${r.resource}">${r.category === "coche" ? "🚗" : "🏠"} ${r.resource}</option>`).join("")}</select></div>
-            <div class="field"><label>Fecha</label><input type="date" id="resDate" value="2026-12-22" required /></div>
-            <div class="field"><label>Franja / texto libre</label><input type="text" id="resSlot" placeholder="Ej. todo el día, PM Filoi" required /></div>
-            <div class="field"><label>Motivo</label><input type="text" id="resLabel" /></div>
-            <div class="field" style="display:flex;align-items:flex-end;"><button type="submit" class="primary" style="width:100%;">Reservar</button></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <form id="reservaForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
+            <h3 class="font-bold text-base">Reservar coche o sala</h3>
+            <div>
+              <label class="block text-xs font-medium mb-1">Fecha</label>
+              <input id="resDateInput" name="date" type="date" value="${todayISO}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Recurso</label>
+              <select id="resResourceInput" name="resource" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                ${allRes.map(r => `<option value="${r}" ${resResourceFilter === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Quién</label>
+              <select name="person" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                ${PERFILES_BASE.map(p => `<option value="${p.name}" ${session?.user === p.name ? 'selected' : ''}>${p.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Franja horaria</label>
+              <input id="resSlotInput" name="slot" type="text" placeholder="Ej. 09:00-11:00" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            </div>
+            <input name="note" type="text" placeholder="Nota opcional" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <div id="reservaConflictBox" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-800"></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white">Guardar reserva</button>
           </form>
-        </div>
-        <div class="card">
-          <h3 style="margin-top:0;">Reservas (${sorted.length})</h3>
-          <div class="grid-2">
-            ${sorted.map(r => {
-              const sameDay = sorted.filter(x => x.id !== r.id && x.date === r.date && x.resource === r.resource);
-              return `<div class="item-card ${r.owner === currentUser.name ? "mine" : ""}"><strong>${r.category === "coche" ? "🚗" : "🏠"} ${r.resource}</strong> · <span class="badge">${r.date}</span><div>${r.slot} · ${r.label || ""}</div><small style="color:var(--muted);">Responsable: ${r.owner}</small>${sameDay.length ? `<div class="conflict">Aviso de solapamiento en el mismo día</div>` : ""}</div>`;
-            }).join("")}
-          </div>
-        </div>`;
-      document.getElementById("resForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const [category, resource] = document.getElementById("resResource").value.split("|");
-        appData.reservations.push({ id: "r_" + Date.now(), category, resource, date: document.getElementById("resDate").value, slot: document.getElementById("resSlot").value.trim(), label: document.getElementById("resLabel").value.trim(), owner: currentUser.name });
-        saveData("Reserva guardada"); render();
-      });
-    }
 
-    function renderCalendario() {
-      const y = calMonth.getFullYear(), m = calMonth.getMonth();
-      const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const cells = [...Array(firstDow).fill({ iso: null, day: "" }), ...Array.from({ length: daysInMonth }, (_, i) => ({ iso: toISODate(new Date(y, m, i + 1)), day: i + 1 }))];
-      document.getElementById("appMain").innerHTML = `
-        <div class="card">
-          <div class="toolbar">
-            <div class="toolbar-group"><button id="prevMonth">◀</button><strong>${calMonth.toLocaleDateString("es-ES", { month: "long", year: "numeric" })}</strong><button id="nextMonth">▶</button></div>
-            <span class="pill">TC: Lunes 14:45 comida · 16:00 adoración · 16:30–18:10</span>
-          </div>
-          <div class="cal-grid">
-            ${cells.map(c => c.iso ? `<div class="cal-day ${isHoliday(c.iso) ? "holiday" : ""}"><strong>${c.day}</strong>${appData.events.filter(e => e.date === c.iso).map(e => `<div class="ev-chip ${e.person === currentUser.name ? "mine" : ""}">${e.title}</div>`).join("")}</div>` : `<div class="cal-day muted"></div>`).join("")}
-          </div>
-        </div>`;
-      document.getElementById("prevMonth").onclick = () => { calMonth = new Date(y, m - 1, 1); render(); };
-      document.getElementById("nextMonth").onclick = () => { calMonth = new Date(y, m + 1, 1); render(); };
-    }
-
-    function renderTrimestres() {
-      document.getElementById("appMain").innerHTML = `<div class="grid-3">${appData.quarters.map(q => `<div class="card"><h3 style="margin-top:0;">${q.name}</h3><p style="color:var(--muted);">Encargadas: <strong>${q.leads.join(", ")}</strong></p>${q.activities.map(a => `<div class="item-card"><strong>${a.title}</strong><div style="font-size:0.82rem;color:var(--muted);">${a.notes}</div></div>`).join("")}</div>`).join("")}</div>`;
-    }
-
-    function renderCocina() {
-      const kl = appData.kitchenLaundry;
-      document.getElementById("appMain").innerHTML = `
-        <div class="card"><h3 style="margin-top:0;">Equipos</h3><p><strong>Cocina:</strong> ${kl.kitchenTeam.join(", ")}</p><p><strong>Lavandería:</strong> ${kl.laundryTeam.join(", ")}</p></div>
-        <div class="card"><h3 style="margin-top:0;">Cuadrante semanal</h3><table><thead><tr><th>Día</th><th>Desayuno</th><th>Comida</th><th>Cena</th></tr></thead><tbody>${kl.schedule.map(s => `<tr><th>${s.day}</th><td>${s.breakfast}</td><td>${s.lunch}</td><td>${s.dinner}</td></tr>`).join("")}</tbody></table></div>`;
-    }
-
-    function renderMantenimiento() {
-      document.getElementById("appMain").innerHTML = `
-        <div class="card"><h3 style="margin-top:0;">Nueva avería</h3><form id="maintForm" class="grid-3"><div class="field"><label>Título</label><input id="mTitle" required /></div><div class="field"><label>Ubicación</label><input id="mLoc" required /></div><div class="field"><label>Asignado</label><input id="mAssigned" value="Jenny" /></div><div class="field" style="display:flex;align-items:flex-end;"><button class="primary" style="width:100%;">Registrar</button></div></form></div>
-        <div class="grid-2">${appData.maintenance.map(m => `<div class="card ${m.reportedBy === currentUser.name || m.assignedTo === currentUser.name ? "item-card mine" : ""}"><strong>${m.title}</strong> · <span class="badge">${m.status}</span><div style="color:var(--muted);">${m.location} · Asignado: ${m.assignedTo}</div></div>`).join("")}</div>`;
-      document.getElementById("maintForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        appData.maintenance.unshift({ id: "m_" + Date.now(), title: document.getElementById("mTitle").value.trim(), location: document.getElementById("mLoc").value.trim(), assignedTo: document.getElementById("mAssigned").value.trim() || "Jenny", reportedBy: currentUser.name, status: "pendiente" });
-        saveData("Avería registrada"); render();
-      });
-    }
-
-    function renderDatos() {
-      document.getElementById("appMain").innerHTML = `
-        <div class="card">
-          <h3 style="margin-top:0;">JSON editable / exportar</h3>
-          <textarea id="jsonEditor" style="min-height:220px;font-family:monospace;font-size:0.8rem;">${JSON.stringify(appData, null, 2)}</textarea>
-          <div class="toolbar" style="margin-top:10px;">
-            <div class="toolbar-group">
-              <button id="applyJson" class="primary">Aplicar JSON</button>
-              <button id="exportJson">Descargar JSON</button>
-              <button id="resetSeed" class="danger">Restablecer semilla</button>
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <h3 class="font-bold text-base">Reservas de esta semana</h3>
+            <div class="space-y-2 max-h-[360px] overflow-y-auto thin-scroll">
+              ${state.reservas
+                .filter(r => days.some(d => formatISO(d) === r.date) && (resResourceFilter === 'ALL' || r.resource === resResourceFilter))
+                .sort((a,b) => a.date.localeCompare(b.date))
+                .map(r => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 ${isMine(r.person) ? 'mine-card' : ''}">
+                    <div class="text-xs">
+                      <span class="font-bold">${r.date}</span> · <span class="font-semibold">${r.resource}</span> · <span class="text-brand-600 font-semibold">${r.person}</span> · <span>${r.slot}</span>
+                      ${r.note ? `<span class="text-slate-400">(${r.note})</span>` : ''}
+                    </div>
+                    <button data-del-res="${r.id}" class="text-xs px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:text-rose-600">Quitar</button>
+                  </div>
+                `).join('') || '<p class="text-xs text-slate-400">Sin reservas en esta semana.</p>'}
             </div>
           </div>
-        </div>
-        <div class="card">
-          <h3 style="margin-top:0;">Supabase y GitHub Pages</h3>
-          <p style="color:var(--warn);font-weight:600;">⚠️ No subas datos personales ni claves a un repositorio público.</p>
         </div>`;
-      document.getElementById("applyJson").onclick = () => { try { appData = JSON.parse(document.getElementById("jsonEditor").value); saveData("JSON aplicado"); render(); } catch { showToast("JSON no válido"); } };
-      document.getElementById("exportJson").onclick = () => { const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dm-bcn-2026-2027.json"; a.click(); };
-      document.getElementById("resetSeed").onclick = () => { if (!confirm("¿Restablecer semilla?")) return; appData = createSeedData(); saveData("Semilla restablecida"); render(); };
+
+      document.getElementById('resGridFilter').onchange = (e) => { resResourceFilter = e.target.value; renderReservas(); };
+      document.getElementById('resPrevWeek').onclick = () => { resWeekOffset--; renderReservas(); };
+      document.getElementById('resTodayWeek').onclick = () => { resWeekOffset = 0; renderReservas(); };
+      document.getElementById('resNextWeek').onclick = () => { resWeekOffset++; renderReservas(); };
+
+      container.querySelectorAll('[data-quick-res]').forEach(td => {
+        td.onclick = () => {
+          const [iso, hourStr] = td.dataset.quickRes.split('|');
+          const h = parseInt(hourStr, 10);
+          document.getElementById('resDateInput').value = iso;
+          document.getElementById('resSlotInput').value = `${String(h).padStart(2,'0')}:00-${String(Math.min(22, h+1)).padStart(2,'0')}:00`;
+          document.getElementById('reservaForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          toast(`Preparado para ${iso} a las ${hourStr}`, 'info');
+        };
+      });
+
+      container.querySelectorAll('[data-del-res]').forEach(btn => {
+        btn.onclick = () => { state.reservas = state.reservas.filter(x => x.id !== btn.dataset.delRes); saveState(state); renderReservas(); };
+      });
+
+      const form = document.getElementById('reservaForm');
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const cand = {
+          id: 'res-' + Date.now(),
+          date: fd.get('date'),
+          resource: normalizeResource(fd.get('resource')),
+          person: normalizeName(fd.get('person')),
+          slot: String(fd.get('slot')).trim(),
+          note: String(fd.get('note') || '').trim()
+        };
+        const conflicts = state.reservas.filter(r => {
+          if (r.date !== cand.date || r.resource !== cand.resource) return false;
+          const a = parseTimeRange(r.slot), b = parseTimeRange(cand.slot);
+          return (!a || !b) ? true : (a[0] < b[1] && b[0] < a[1]);
+        });
+        const box = document.getElementById('reservaConflictBox');
+        if (conflicts.length && !form.dataset.confirmed) {
+          box.classList.remove('hidden');
+          box.innerHTML = `<strong>Solapamiento:</strong> ${conflicts.map(c => `${c.person} (${c.slot})`).join(', ')}. Pulsa guardar de nuevo para confirmar.`;
+          form.dataset.confirmed = '1';
+          return;
+        }
+        delete form.dataset.confirmed;
+        box.classList.add('hidden');
+        state.reservas.unshift(cand);
+        saveState(state);
+        renderReservas();
+      };
     }
 
-    function render() {
-      if (!currentUser) return renderProfileGate();
-      document.querySelectorAll("#mainNav button").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === activeTab));
-      if (activeTab === "comedor") renderComedor();
-      else if (activeTab === "reservas") renderReservas();
-      else if (activeTab === "calendario") renderCalendario();
-      else if (activeTab === "trimestres") renderTrimestres();
-      else if (activeTab === "cocina") renderCocina();
-      else if (activeTab === "mantenimiento") renderMantenimiento();
-      else if (activeTab === "datos") renderDatos();
+    // 3. ACOMPAÑANDO A TERESA (Calendario semanal)
+    function renderTeresa() {
+      const container = document.getElementById('tab-teresa');
+      const days = getWeekDays(teresaWeekOffset);
+      const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      const currentUser = session?.user || '';
+      const todayISO = formatISO(new Date());
+
+      const weekCards = days.map((d, idx) => {
+        const iso = formatISO(d);
+        const citas = state.citasTeresa
+          .filter(c => c.date === iso)
+          .sort((a,b) => (a.time || '').localeCompare(b.time || ''));
+
+        return `
+          <div class="rounded-2xl border ${iso === todayISO ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200 dark:border-slate-800'} bg-slate-50/70 dark:bg-slate-900/60 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm">${dayNames[idx]} ${d.getDate()}</div>
+                <div class="text-[11px] text-slate-500">${iso}</div>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 font-semibold">${citas.length}</span>
+            </div>
+
+            <div class="space-y-2">
+              ${citas.map(c => {
+                const comps = c.companions || [];
+                const isComp = currentUser && comps.includes(currentUser);
+                return `
+                  <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 space-y-1.5 ${isComp ? 'mine-card' : ''}">
+                    <div class="flex items-start justify-between gap-1">
+                      <div>
+                        <div class="text-xs font-bold text-brand-700 dark:text-brand-300">${c.time || '--:--'} · ${c.title}</div>
+                        ${c.place ? `<div class="text-[11px] text-slate-500">📍 ${c.place}</div>` : ''}
+                        ${c.note ? `<div class="text-[11px] text-slate-400">${c.note}</div>` : ''}
+                      </div>
+                      <button data-del-cita="${c.id}" class="text-[11px] text-slate-400 hover:text-rose-600" title="Borrar cita">✕</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                      ${comps.length ? comps.map(n => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 font-medium">Acompaña: ${n}</span>`).join('') : '<span class="text-[10px] text-amber-600 dark:text-amber-400 font-medium">Sin acompañante</span>'}
+                    </div>
+                    <button type="button" data-toggle-comp="${c.id}" class="w-full py-1 rounded-lg text-[11px] font-semibold ${isComp ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'}">
+                      ${isComp ? '✓ Acompaño a Teresa' : '+ Acompañarla'}
+                    </button>
+                  </div>`;
+              }).join('') || '<p class="text-[11px] text-slate-400 text-center py-4">Sin citas</p>'}
+            </div>
+          </div>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <form id="citaTeresaForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 h-fit">
+            <h2 class="text-base font-bold">Nueva cita de Teresa</h2>
+            <p class="text-[11px] text-slate-500">La encargada puede meter la cita y luego cualquiera puede añadirse como acompañante.</p>
+            <div>
+              <label class="block text-xs font-medium mb-1">Fecha</label>
+              <input name="date" type="date" value="${todayISO}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Hora</label>
+              <input name="time" type="time" value="10:30" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            </div>
+            <input name="title" type="text" placeholder="Ej. Dentista, análisis, revisión" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <input name="place" type="text" placeholder="Lugar / clínica (opcional)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <input name="note" type="text" placeholder="Nota (opcional)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" name="joinMe" ${currentUser && currentUser !== 'Teresa' ? 'checked' : ''} class="rounded text-brand-600" />
+              Apuntarme yo como acompañante
+            </label>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white">Añadir cita</button>
+          </form>
+
+          <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold">Acompañando a Teresa</h2>
+                <p class="text-xs text-slate-500">Calendario semanal de citas y acompañantes.</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="teresaPrev" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">← Sem.</button>
+                <button id="teresaToday" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
+                <button id="teresaNext" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">Sem. →</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-7 gap-3">${weekCards}</div>
+          </div>
+        </div>`;
+
+      document.getElementById('teresaPrev').onclick = () => { teresaWeekOffset--; renderTeresa(); };
+      document.getElementById('teresaToday').onclick = () => { teresaWeekOffset = 0; renderTeresa(); };
+      document.getElementById('teresaNext').onclick = () => { teresaWeekOffset++; renderTeresa(); };
+
+      document.getElementById('citaTeresaForm').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const companions = [];
+        if (fd.get('joinMe') && currentUser) companions.push(currentUser);
+        state.citasTeresa.push({
+          id: 'ct-' + Date.now(),
+          date: fd.get('date'),
+          time: fd.get('time'),
+          title: String(fd.get('title')).trim(),
+          place: String(fd.get('place') || '').trim(),
+          note: String(fd.get('note') || '').trim(),
+          companions
+        });
+        saveState(state);
+        renderTeresa();
+      };
+
+      container.querySelectorAll('[data-toggle-comp]').forEach(btn => {
+        btn.onclick = () => {
+          if (!currentUser) return toast('Selecciona tu perfil primero', 'warn');
+          const cita = state.citasTeresa.find(c => c.id === btn.dataset.toggleComp);
+          if (!cita) return;
+          cita.companions = cita.companions || [];
+          const idx = cita.companions.indexOf(currentUser);
+          if (idx >= 0) cita.companions.splice(idx, 1);
+          else cita.companions.push(currentUser);
+          saveState(state);
+          renderTeresa();
+        };
+      });
+
+      container.querySelectorAll('[data-del-cita]').forEach(btn => {
+        btn.onclick = () => {
+          state.citasTeresa = state.citasTeresa.filter(c => c.id !== btn.dataset.delCita);
+          saveState(state);
+          renderTeresa();
+        };
+      });
     }
 
-    document.querySelectorAll("#mainNav button").forEach(btn => btn.addEventListener("click", () => { activeTab = btn.dataset.tab; render(); }));
-    document.getElementById("quickProfileSelect").addEventListener("change", (e) => setSession(e.target.value, currentUser.role));
-    document.getElementById("themeToggle").addEventListener("click", () => {
-      const cur = localStorage.getItem("dm_bcn_theme") || "light";
-      localStorage.setItem("dm_bcn_theme", cur === "light" ? "dark" : "light");
-      applyTheme();
+    // 4. MISA (Registro diario + invitados + total + quórum 4 + alerta al desapuntarse)
+    function renderMisa() {
+      const container = document.getElementById('tab-misa');
+      const days = getWeekDays(misaWeekOffset);
+      const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      const currentUser = session?.user || '';
+      const todayISO = formatISO(new Date());
+
+      const cardsHtml = days.map((d, idx) => {
+        const iso = formatISO(d);
+        const def = getDefaultMassConfig(iso);
+        const rawCfg = state.misa.days[iso] || {};
+        const cfg = {
+          enabled: rawCfg.enabled ?? def.enabled,
+          time: rawCfg.time ?? def.time,
+          attendees: Array.isArray(rawCfg.attendees) ? rawCfg.attendees : [],
+          guestsByPerson: rawCfg.guestsByPerson && typeof rawCfg.guestsByPerson === 'object' ? rawCfg.guestsByPerson : {},
+          note: rawCfg.note || ''
+        };
+
+        const attendees = cfg.attendees;
+        const houseCount = attendees.length;
+        const guestCount = attendees.reduce((sum, n) => sum + (Math.max(0, parseInt(cfg.guestsByPerson[n], 10) || 0)), 0);
+        const totalCount = houseCount + guestCount;
+        const isChecked = currentUser && attendees.includes(currentUser);
+        const myGuests = isChecked ? (Math.max(0, parseInt(cfg.guestsByPerson[currentUser], 10) || 0)) : 0;
+
+        const quorumAlert = cfg.enabled && totalCount > 0 && totalCount < 4
+          ? `<div class="p-2 rounded-xl bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-700 text-[11px] font-semibold">
+               ⚠️ Faltan ${4 - totalCount} (mín. 4)
+             </div>`
+          : '';
+
+        return `
+          <div class="rounded-2xl border ${iso === todayISO ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200 dark:border-slate-800'} bg-slate-50/70 dark:bg-slate-900/60 p-3 space-y-2.5">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm">${dayNames[idx]} ${d.getDate()}</div>
+                <div class="text-[11px] text-slate-500">${iso}</div>
+              </div>
+              <label class="inline-flex items-center gap-1 text-[10px] font-semibold cursor-pointer">
+                <input type="checkbox" data-misa-enabled="${iso}" ${cfg.enabled ? 'checked' : ''} class="rounded text-brand-600" />
+                <span>${cfg.enabled ? 'Hay misa' : 'Sin misa'}</span>
+              </label>
+            </div>
+
+            ${def.isVacation ? '<span class="inline-block text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200 font-medium">Vacaciones (08:45)</span>' : ''}
+
+            <div class="flex items-center gap-1.5">
+              <label class="text-[11px] text-slate-500">Hora:</label>
+              <input type="time" value="${cfg.time}" data-misa-time="${iso}" class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-semibold" />
+            </div>
+
+            ${cfg.enabled ? `
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold">Total:</span>
+                <span class="px-2 py-0.5 rounded-full font-bold ${totalCount >= 4 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'}" title="Casa + invitados = total">
+                  ${houseCount}+${guestCount}=${totalCount} / 4
+                </span>
+              </div>
+              ${quorumAlert}
+              <button type="button" data-misa-toggle="${iso}" class="w-full py-1.5 rounded-lg text-xs font-semibold ${isChecked ? 'bg-brand-600 text-white hover:bg-brand-700' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100'}">
+                ${isChecked ? '✓ Voy a misa' : '+ Apuntarme'}
+              </button>
+              ${isChecked ? `
+                <div class="flex items-center gap-1.5">
+                  <label class="text-[10px] text-slate-500">Invitados:</label>
+                  <input type="number" min="0" max="20" value="${myGuests}" data-misa-guests="${iso}" class="w-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-xs" />
+                </div>
+              ` : ''}
+              <div class="flex flex-wrap gap-1">
+                ${attendees.map(n => {
+                  const g = Math.max(0, parseInt(cfg.guestsByPerson[n], 10) || 0);
+                  return `<span class="text-[10px] px-1.5 py-0.5 rounded ${n === currentUser ? 'bg-brand-600 text-white font-semibold' : 'bg-slate-200 dark:bg-slate-800'}">${n}${g ? ` +${g}` : ''}</span>`;
+                }).join('') || '<span class="text-[10px] text-slate-400">Nadie apuntada</span>'}
+              </div>
+            ` : '<p class="text-[11px] text-slate-400 italic py-3 text-center">Sin misa este día. Márcalo arriba si la hubiera.</p>'}
+          </div>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">Misa</h2>
+              <p class="text-xs text-slate-500">
+                Ordinario <strong>07:15</strong> · Sábados y vacaciones (22 dic – 7 ene) <strong>08:45</strong> · Domingos desactivados (activables) · Hora editable. Quórum: <strong>4 personas</strong> (casa + invitados).
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="misaPrev" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">← Sem.</button>
+              <button id="misaToday" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
+              <button id="misaNext" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">Sem. →</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">${cardsHtml}</div>
+        </div>`;
+
+      document.getElementById('misaPrev').onclick = () => { misaWeekOffset--; renderMisa(); };
+      document.getElementById('misaToday').onclick = () => { misaWeekOffset = 0; renderMisa(); };
+      document.getElementById('misaNext').onclick = () => { misaWeekOffset++; renderMisa(); };
+
+      const ensureMisaDay = (iso) => {
+        const def = getDefaultMassConfig(iso);
+        const raw = state.misa.days[iso] || {};
+        const cur = {
+          enabled: raw.enabled ?? def.enabled,
+          time: raw.time ?? def.time,
+          attendees: Array.isArray(raw.attendees) ? [...raw.attendees] : [],
+          guestsByPerson: raw.guestsByPerson && typeof raw.guestsByPerson === 'object' ? { ...raw.guestsByPerson } : {},
+          note: raw.note || ''
+        };
+        state.misa.days[iso] = cur;
+        return cur;
+      };
+
+      const calcMisaTotal = (cur) =>
+        cur.attendees.length + cur.attendees.reduce((sum, n) => sum + (Math.max(0, parseInt(cur.guestsByPerson[n], 10) || 0)), 0);
+
+      container.querySelectorAll('[data-misa-enabled]').forEach(chk => {
+        chk.onchange = () => {
+          const cur = ensureMisaDay(chk.dataset.misaEnabled);
+          cur.enabled = chk.checked;
+          saveState(state);
+          renderMisa();
+        };
+      });
+
+      container.querySelectorAll('[data-misa-time]').forEach(inp => {
+        inp.onchange = () => {
+          const cur = ensureMisaDay(inp.dataset.misaTime);
+          cur.time = inp.value;
+          saveState(state);
+        };
+      });
+
+      container.querySelectorAll('[data-misa-guests]').forEach(inp => {
+        inp.onchange = () => {
+          if (!currentUser) return;
+          const iso = inp.dataset.misaGuests;
+          const cur = ensureMisaDay(iso);
+          const prevTotal = calcMisaTotal(cur);
+          const nextGuests = Math.max(0, parseInt(inp.value, 10) || 0);
+          cur.guestsByPerson[currentUser] = nextGuests;
+          const nextTotal = calcMisaTotal(cur);
+          saveState(state, false);
+          if (prevTotal >= 4 && nextTotal < 4) {
+            toast(`⚠️ Quedas con ${nextTotal} en misa (${iso}): avisa para anular con el sacerdote.`, 'warn');
+          }
+          renderMisa();
+        };
+      });
+
+      container.querySelectorAll('[data-misa-toggle]').forEach(btn => {
+        btn.onclick = () => {
+          if (!currentUser) return toast('Selecciona tu perfil primero', 'warn');
+          const iso = btn.dataset.misaToggle;
+          const cur = ensureMisaDay(iso);
+          const prevTotal = calcMisaTotal(cur);
+          const idx = cur.attendees.indexOf(currentUser);
+          if (idx >= 0) {
+            cur.attendees.splice(idx, 1);
+            delete cur.guestsByPerson[currentUser];
+            const nextTotal = calcMisaTotal(cur);
+            saveState(state, false);
+            if (prevTotal >= 4 && nextTotal < 4) {
+              toast(`⚠️ Quedas con ${nextTotal} en misa (${iso}): avisa para anular con el sacerdote.`, 'warn');
+            } else {
+              toast('Te has desapuntado de misa', 'info');
+            }
+          } else {
+            cur.attendees.push(currentUser);
+            if (cur.guestsByPerson[currentUser] == null) cur.guestsByPerson[currentUser] = 0;
+            saveState(state);
+          }
+          renderMisa();
+        };
+      });
+    }
+
+    // 5. CALENDARIO
+    function renderCalendario() {
+      const container = document.getElementById('tab-calendario');
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth() + calMonthOffset, 1);
+      const year = target.getFullYear(), month = target.getMonth();
+      const monthLabel = target.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) cells.push(null);
+      for (let d = 1; d <= lastDay.getDate(); d++) cells.push(new Date(year, month, d));
+
+      const gridHtml = cells.map(d => {
+        if (!d) return `<div class="min-h-[82px] rounded-xl bg-slate-50/50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800/60"></div>`;
+        const iso = formatISO(d);
+        const dayEvents = state.eventos.filter(ev => iso >= ev.date && iso <= (ev.endDate || ev.date));
+        return `
+          <div class="min-h-[86px] rounded-xl border ${isHoliday(iso) ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} p-1.5 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+              <span>${d.getDate()}</span>
+              ${d.getDay() === 1 ? '<span class="text-[9px] px-1 rounded bg-indigo-100 text-indigo-700">TC</span>' : ''}
+            </div>
+            ${dayEvents.slice(0, 3).map(ev => `<div class="text-[10px] px-1.5 py-0.5 rounded truncate bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-200">${ev.title}</div>`).join('')}
+          </div>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <form id="eventoForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
+            <h2 class="text-lg font-bold">Añadir evento / ausencia</h2>
+            <select name="type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="Ausencia">Ausencia</option><option value="Reunión">Reunión</option><option value="TC">TC</option><option value="Cumpleaños">Cumpleaños</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <input name="date" type="date" value="${formatISO(now)}" required class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs" />
+              <input name="endDate" type="date" value="${formatISO(now)}" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs" />
+            </div>
+            <select name="person" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              ${PERFILES_BASE.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}
+            </select>
+            <input name="title" type="text" placeholder="Título" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white">Guardar</button>
+          </form>
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold capitalize">${monthLabel}</h2>
+              <div class="flex gap-1.5">
+                <button id="calPrev" class="px-3 py-1.5 rounded-xl text-xs border">←</button>
+                <button id="calNow" class="px-3 py-1.5 rounded-xl text-xs border">Hoy</button>
+                <button id="calNext" class="px-3 py-1.5 rounded-xl text-xs border">→</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
+            <div class="grid grid-cols-7 gap-1">${gridHtml}</div>
+          </div>
+        </div>`;
+
+      document.getElementById('calPrev').onclick = () => { calMonthOffset--; renderCalendario(); };
+      document.getElementById('calNow').onclick = () => { calMonthOffset = 0; renderCalendario(); };
+      document.getElementById('calNext').onclick = () => { calMonthOffset++; renderCalendario(); };
+      document.getElementById('eventoForm').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.eventos.push({ id: 'ev-' + Date.now(), type: fd.get('type'), date: fd.get('date'), endDate: fd.get('endDate') || fd.get('date'), person: normalizeName(fd.get('person')), title: String(fd.get('title')).trim(), resource: '' });
+        saveState(state); renderCalendario();
+      };
+    }
+
+    // 6. TRIMESTRES
+    function renderTrimestres() {
+      const container = document.getElementById('tab-trimestres');
+      const current = state.trimestres.find(t => t.id === activeQuarterId) || state.trimestres[0];
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-bold">Trimestres 2026–2027</h2>
+            <div class="flex gap-1.5">
+              ${state.trimestres.map(t => `<button data-q="${t.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${t.id === current.id ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-200 dark:border-slate-700'}">${t.periodo}</button>`).join('')}
+            </div>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="border-b text-xs text-slate-500"><th class="py-2">Fecha</th><th>Actividad</th><th>Explicación</th><th>Responsable</th></tr></thead><tbody>
+            ${current.items.map(it => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 font-medium">${it.fecha}</td><td class="font-semibold">${it.actividad}</td><td>${it.explicacion || '-'}</td><td>${it.responsable || '-'}</td></tr>`).join('')}
+          </tbody></table></div>
+        </div>`;
+      container.querySelectorAll('[data-q]').forEach(btn => { btn.onclick = () => { activeQuarterId = btn.dataset.q; renderTrimestres(); }; });
+    }
+
+    // 7. COCINA Y LAVANDERÍA
+    function renderCocina() {
+      const container = document.getElementById('tab-cocina');
+      const { equipoCocina, equipoLavanderia, suplenciaCena, cuadrante, lavanderiaNotas } = state.cocina;
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
+              <h3 class="font-bold text-sm">Equipo Cocina</h3>
+              <div class="flex flex-wrap gap-1.5">${equipoCocina.map(n => `<span class="px-2.5 py-1 rounded-full text-xs ${isMine(n) ? 'bg-brand-600 text-white font-semibold' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'}">${n}</span>`).join('')}</div>
+              <p class="text-xs text-amber-600 font-medium pt-1">${suplenciaCena}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
+              <h3 class="font-bold text-sm">Equipo Lavandería</h3>
+              <div class="flex flex-wrap gap-1.5">${equipoLavanderia.map(n => `<span class="px-2.5 py-1 rounded-full text-xs ${isMine(n) ? 'bg-brand-600 text-white font-semibold' : 'bg-sky-50 text-sky-800 dark:bg-sky-950 dark:text-sky-200'}">${n}</span>`).join('')}</div>
+              <p class="text-xs text-slate-500 pt-1">${lavanderiaNotas}</p>
+            </div>
+          </div>
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+            <h2 class="text-lg font-bold mb-3">Cuadrante semanal de cocina</h2>
+            <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="border-b text-xs text-slate-500"><th class="py-2">Día</th><th>Desayuno</th><th>Comida</th><th>Cena</th></tr></thead><tbody>
+              ${Object.entries(cuadrante).map(([day, row]) => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 font-semibold">${day}</td><td>${row.desayuno}</td><td>${row.comida}</td><td>${row.cena}</td></tr>`).join('')}
+            </tbody></table></div>
+          </div>
+        </div>`;
+    }
+
+    // 8. MANTENIMIENTO
+    function renderMantenimiento() {
+      const container = document.getElementById('tab-mantenimiento');
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <form id="mantForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
+            <h2 class="text-lg font-bold">Nueva incidencia</h2>
+            <input name="title" type="text" placeholder="Título" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <input name="location" type="text" placeholder="Ubicación" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <input name="assignedTo" type="text" placeholder="Asignado (Carmen, Fran, Vicenç...)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white">Registrar</button>
+          </form>
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <h2 class="text-lg font-bold">Averías (${state.mantenimiento.length})</h2>
+            ${state.mantenimiento.map(m => `
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div class="text-xs"><span class="font-bold text-sm">${m.title}</span> · ${m.location} · <strong>${m.assignedTo || '-'}</strong></div>
+                <select data-mant-status="${m.id}" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs">
+                  <option value="Pendiente" ${m.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                  <option value="En curso" ${m.status === 'En curso' ? 'selected' : ''}>En curso</option>
+                  <option value="Resuelto" ${m.status === 'Resuelto' ? 'selected' : ''}>Resuelto</option>
+                </select>
+              </div>`).join('')}
+          </div>
+        </div>`;
+
+      document.getElementById('mantForm').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.mantenimiento.unshift({ id: 'm-' + Date.now(), title: fd.get('title'), location: fd.get('location'), assignedTo: fd.get('assignedTo') || 'Por asignar', status: 'Pendiente', reportedBy: session?.user || 'Casa' });
+        saveState(state); renderMantenimiento();
+      };
+      container.querySelectorAll('[data-mant-status]').forEach(sel => {
+        sel.onchange = () => { const it = state.mantenimiento.find(x => x.id === sel.dataset.mantStatus); if (it) { it.status = sel.value; saveState(state); } };
+      });
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderNav();
+      renderHeaderSession();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${activeTab}`).classList.remove('hidden');
+      if (activeTab === 'comedor') renderComedor();
+      if (activeTab === 'reservas') renderReservas();
+      if (activeTab === 'teresa') renderTeresa();
+      if (activeTab === 'misa') renderMisa();
+      if (activeTab === 'calendario') renderCalendario();
+      if (activeTab === 'trimestres') renderTrimestres();
+      if (activeTab === 'cocina') renderCocina();
+      if (activeTab === 'mantenimiento') renderMantenimiento();
+    }
+
+    function initModalsAndData() {
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.onclick = () => { const m = document.getElementById(btn.dataset.close); m.classList.add('hidden'); m.classList.remove('flex'); };
+      });
+      const openModal = (id) => { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); };
+      document.getElementById('openDataModalBtn').onclick = () => {
+        document.getElementById('jsonEditorArea').value = JSON.stringify(state, null, 2);
+        const sb = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
+        document.getElementById('sbUrlInput').value = sb.url || '';
+        document.getElementById('sbKeyInput').value = sb.key || '';
+        document.getElementById('sbTableInput').value = sb.table || 'dm_bcn_state';
+        openModal('dataModal');
+      };
+      document.getElementById('openHelpModalBtn').onclick = () => openModal('helpModal');
+      document.getElementById('exportJsonBtn').onclick = () => { downloadFile('dm-bcn-2026-2027.json', JSON.stringify(state, null, 2), 'application/json'); toast('JSON exportado', 'success'); };
+      document.getElementById('applyJsonBtn').onclick = () => { try { saveState(migrateState(JSON.parse(document.getElementById('jsonEditorArea').value))); renderAll(); } catch { toast('JSON no válido', 'error'); } };
+      document.getElementById('resetSeedBtn').onclick = () => { saveState(createSeedState()); document.getElementById('jsonEditorArea').value = JSON.stringify(state, null, 2); renderAll(); };
+      const getSb = () => ({ url: document.getElementById('sbUrlInput').value.trim(), key: document.getElementById('sbKeyInput').value.trim(), table: document.getElementById('sbTableInput').value.trim() || 'dm_bcn_state' });
+      document.getElementById('saveSbConfigBtn').onclick = () => { localStorage.setItem(SB_CFG_KEY, JSON.stringify(getSb())); toast('Config guardada', 'success'); };
+      document.getElementById('pushSbBtn').onclick = async () => {
+        const sb = getSb(); if (!sb.url || !sb.key) return toast('Falta URL o key', 'warn');
+        const res = await fetch(`${sb.url}/rest/v1/${sb.table}?on_conflict=id`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: sb.key, Authorization: `Bearer ${sb.key}`, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify([{ id: 'dm-bcn-2026-2027', payload: state, updated_at: new Date().toISOString() }]) });
+        toast(res.ok ? 'Subido a Supabase' : 'Error Supabase', res.ok ? 'success' : 'error');
+      };
+      document.getElementById('pullSbBtn').onclick = async () => {
+        const sb = getSb(); if (!sb.url || !sb.key) return toast('Falta URL o key', 'warn');
+        const res = await fetch(`${sb.url}/rest/v1/${sb.table}?id=eq.dm-bcn-2026-2027&select=payload`, { headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` } });
+        const data = await res.json();
+        if (data?.[0]?.payload) { saveState(migrateState(data[0].payload)); renderAll(); toast('Descargado de Supabase', 'success'); }
+      };
+    }
+
+    initTheme();
+    initModalsAndData();
+
+    document.getElementById('themeToggleBtn').onclick = () => applyTheme(!document.documentElement.classList.contains('dark'));
+    document.getElementById('loginThemeBtn').onclick = () => applyTheme(!document.documentElement.classList.contains('dark'));
+
+    document.getElementById('loginEnterBtn').onclick = () => {
+      if (!selectedLoginUser) return toast('Elige un perfil', 'warn');
+      const pin = document.getElementById('loginPinInput').value.trim();
+      const savedPin = state.pins?.[selectedLoginUser];
+      if (savedPin && pin !== savedPin) { const err = document.getElementById('loginError'); err.textContent = 'PIN incorrecto.'; err.classList.remove('hidden'); return; }
+      if (!savedPin && pin.length === 4) { state.pins = state.pins || {}; state.pins[selectedLoginUser] = pin; saveState(state, false); }
+      const role = document.getElementById('loginRoleSelect').value;
+      saveSession({ user: selectedLoginUser, role }, document.getElementById('rememberSessionChk').checked);
+      document.getElementById('loginScreen').classList.add('hidden');
+      renderAll();
+      toast(`Bienvenida, ${selectedLoginUser}`, 'success');
+    };
+
+    document.getElementById('loginGuestBtn').onclick = () => { saveSession({ user: '', role: document.getElementById('loginRoleSelect').value }, false); document.getElementById('loginScreen').classList.add('hidden'); renderAll(); };
+    document.getElementById('switchProfileBtn').onclick = openLoginModal;
+    document.getElementById('headerUserSelect').onchange = (e) => { saveSession({ user: e.target.value, role: session?.role || 'Convivencia' }, true); renderAll(); };
+    document.querySelectorAll('.role-pill').forEach(pill => {
+      pill.onclick = () => {
+        const role = pill.dataset.role;
+        saveSession({ user: session?.user || '', role }, true);
+        activeTab = role === 'Cuidado de la casa' ? 'mantenimiento' : role === 'Organización' ? 'trimestres' : 'comedor';
+        renderAll();
+      };
     });
-    document.getElementById("lockBtn").addEventListener("click", () => { currentUser = null; localStorage.removeItem(SESSION_KEY); render(); });
+    document.getElementById('globalSearchInput').oninput = (e) => { searchQuery = e.target.value.trim(); renderAll(); };
 
-    applyTheme();
-    try {
-      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-      if (saved?.name) setSession(saved.name, saved.role); else render();
-    } catch { render(); }
+    if (!session) openLoginModal();
+    else { document.getElementById('loginScreen').classList.add('hidden'); renderAll(); }
   </script>
 </body>
 </html>
