@@ -622,16 +622,13 @@
     ];
 
     function renderNav() {
-      const currentRole = session?.role || 'Convivencia';
       document.getElementById('desktopNav').innerHTML = TABS.map(t => {
         const active = t.id === activeTab;
-        const focus = t.role === currentRole;
         return `
           <button data-tab="${t.id}" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition ${
             active ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
           }">
             <span>${t.icon}</span><span>${t.label}</span>
-            ${focus && !active ? '<span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>' : ''}
           </button>`;
       }).join('');
 
@@ -648,13 +645,6 @@
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.onclick = () => { activeTab = btn.dataset.tab; renderAll(); };
-      });
-
-      document.querySelectorAll('.role-pill').forEach(pill => {
-        const isSel = pill.dataset.role === currentRole;
-        pill.className = `role-pill px-3 py-1 rounded-full text-xs font-medium border transition ${
-          isSel ? 'bg-brand-600 text-white border-brand-600' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
-        }`;
       });
     }
 
@@ -679,7 +669,6 @@
 
     function openLoginModal() {
       selectedLoginUser = session?.user || 'Teresa';
-      document.getElementById('loginRoleSelect').value = session?.role || 'Convivencia';
       document.getElementById('loginPinInput').value = '';
       renderLoginGrid();
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -830,9 +819,7 @@
           txt.value = '¡Todas han rellenado el comedor esta semana!';
         } else {
           const lines = missingByDay.map(x => `• ${x.label} (${x.iso}): ${x.missingPeople.join(', ')}`);
-          txt.value = `Aviso comedor — faltan por rellenar:
-${lines.join('
-')}`;
+          txt.value = `Aviso comedor — faltan por rellenar:\n${lines.join('\n')}`;
         }
         box.classList.remove('hidden');
       };
@@ -876,6 +863,17 @@ ${lines.join('
           saveState(state);
         };
       });
+    }
+
+    function parseTimeRange(slot) {
+      const m = String(slot || '').match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      return [Number(m[1]) + Number(m[2]) / 60, Number(m[3]) + Number(m[4]) / 60];
+    }
+    function reservaCoversHour(r, h) {
+      const rng = parseTimeRange(r.slot);
+      if (!rng) return true;
+      return rng[0] <= h && h < rng[1];
     }
 
     // 2. RESERVAS DE COCHES Y ESPACIOS (separadas)
@@ -1453,53 +1451,6 @@ ${lines.join('
         saveState(state); renderCalendario();
       };
     }
-
-    // 6. TRIMESTRES
-    function renderTrimestres() {
-      const container = document.getElementById('tab-trimestres');
-      const current = state.trimestres.find(t => t.id === activeQuarterId) || state.trimestres[0];
-      container.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-bold">Trimestres 2026–2027</h2>
-            <div class="flex gap-1.5">
-              ${state.trimestres.map(t => `<button data-q="${t.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${t.id === current.id ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-200 dark:border-slate-700'}">${t.periodo}</button>`).join('')}
-            </div>
-          </div>
-          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="border-b text-xs text-slate-500"><th class="py-2">Fecha</th><th>Actividad</th><th>Explicación</th><th>Responsable</th></tr></thead><tbody>
-            ${current.items.map(it => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 font-medium">${it.fecha}</td><td class="font-semibold">${it.actividad}</td><td>${it.explicacion || '-'}</td><td>${it.responsable || '-'}</td></tr>`).join('')}
-          </tbody></table></div>
-        </div>`;
-      container.querySelectorAll('[data-q]').forEach(btn => { btn.onclick = () => { activeQuarterId = btn.dataset.q; renderTrimestres(); }; });
-    }
-
-    // 7. COCINA Y LAVANDERÍA
-    function renderCocina() {
-      const container = document.getElementById('tab-cocina');
-      const { equipoCocina, equipoLavanderia, suplenciaCena, cuadrante, lavanderiaNotas } = state.cocina;
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="space-y-4">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
-              <h3 class="font-bold text-sm">Equipo Cocina</h3>
-              <div class="flex flex-wrap gap-1.5">${equipoCocina.map(n => `<span class="px-2.5 py-1 rounded-full text-xs ${isMine(n) ? 'bg-brand-600 text-white font-semibold' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'}">${n}</span>`).join('')}</div>
-              <p class="text-xs text-amber-600 font-medium pt-1">${suplenciaCena}</p>
-            </div>
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
-              <h3 class="font-bold text-sm">Equipo Lavandería</h3>
-              <div class="flex flex-wrap gap-1.5">${equipoLavanderia.map(n => `<span class="px-2.5 py-1 rounded-full text-xs ${isMine(n) ? 'bg-brand-600 text-white font-semibold' : 'bg-sky-50 text-sky-800 dark:bg-sky-950 dark:text-sky-200'}">${n}</span>`).join('')}</div>
-              <p class="text-xs text-slate-500 pt-1">${lavanderiaNotas}</p>
-            </div>
-          </div>
-          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
-            <h2 class="text-lg font-bold mb-3">Cuadrante semanal de cocina</h2>
-            <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="border-b text-xs text-slate-500"><th class="py-2">Día</th><th>Desayuno</th><th>Comida</th><th>Cena</th></tr></thead><tbody>
-              ${Object.entries(cuadrante).map(([day, row]) => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 font-semibold">${day}</td><td>${row.desayuno}</td><td>${row.comida}</td><td>${row.cena}</td></tr>`).join('')}
-            </tbody></table></div>
-          </div>
-        </div>`;
-    }
-
     // 8. MANTENIMIENTO
     function renderMantenimiento() {
       const container = document.getElementById('tab-mantenimiento');
