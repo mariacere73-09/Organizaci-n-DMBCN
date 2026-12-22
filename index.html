@@ -47,7 +47,7 @@
           <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
             DM BCN · 2026–2027
           </span>
-          <h1 class="text-2xl font-bold mt-2">¿Quién eres hoy?</h1>
+          <h1 class="text-2xl font-bold mt-2">Selecciona tu nombre</h1>
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Selecciona tu perfil para resaltar tus registros, apuntarte al comedor, a misa y gestionar la casa.
           </p>
@@ -73,15 +73,6 @@
             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
           <p class="text-[11px] text-slate-400 mt-1">Si tu perfil ya tiene PIN guardado, escríbelo para entrar.</p>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Rol ligero (enfoque visual)</label>
-          <select id="loginRoleSelect"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <option value="Convivencia">Convivencia (comidas, reservas, misa, Teresa)</option>
-            <option value="Organización">Organización (trimestres, cocina y lavandería)</option>
-            <option value="Cuidado de la casa">Cuidado de la casa (mantenimiento)</option>
-          </select>
-        </div>
       </div>
 
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -98,6 +89,22 @@
     </div>
   </div>
 
+  
+  <!-- PANTALLA HOME -->
+  <div id="homeScreen" class="fixed inset-0 z-30 hidden bg-slate-50 dark:bg-slate-950 overflow-y-auto pt-20 pb-24 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">DM BCN · 2026–2027</span>
+          <h1 id="homeGreeting" class="text-2xl sm:text-3xl font-bold mt-2">¿Qué quieres visitar hoy?</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Elige una sección para entrar directamente.</p>
+        </div>
+        <button id="homeChangeUserBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800">Cambiar nombre</button>
+      </div>
+      <div id="homeCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
   <!-- CABECERA PRINCIPAL -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
@@ -108,7 +115,6 @@
             <span class="font-bold text-sm sm:text-base truncate">DM BCN</span>
             <span class="hidden sm:inline-flex text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">2026–2027</span>
           </div>
-          <p id="headerRoleBadge" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Enfoque: Convivencia</p>
         </div>
       </div>
 
@@ -123,6 +129,7 @@
         <button id="openDataModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Datos</button>
         <button id="openHelpModalBtn" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">?</button>
         <button id="themeToggleBtn" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">🌓</button>
+        <button id="openHomeBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-200 hover:bg-brand-100">Home</button>
         <button id="switchProfileBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Perfil</button>
       </div>
     </div>
@@ -133,12 +140,6 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-10">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-      <div class="flex flex-wrap items-center gap-1.5" id="roleFilterBar">
-        <span class="text-xs text-slate-400 mr-1">Enfoque:</span>
-        <button data-role="Convivencia" class="role-pill px-3 py-1 rounded-full text-xs font-medium border">Convivencia</button>
-        <button data-role="Organización" class="role-pill px-3 py-1 rounded-full text-xs font-medium border">Organización</button>
-        <button data-role="Cuidado de la casa" class="role-pill px-3 py-1 rounded-full text-xs font-medium border">Cuidado de la casa</button>
-      </div>
       <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
         <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> localStorage activo
@@ -148,16 +149,15 @@
     </div>
 
     <section id="tab-comedor" class="tab-panel space-y-4"></section>
-    <section id="tab-reservas" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-coches" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-espacios" class="tab-panel hidden space-y-4"></section>
     <section id="tab-teresa" class="tab-panel hidden space-y-4"></section>
     <section id="tab-misa" class="tab-panel hidden space-y-4"></section>
     <section id="tab-calendario" class="tab-panel hidden space-y-4"></section>
-    <section id="tab-trimestres" class="tab-panel hidden space-y-4"></section>
-    <section id="tab-cocina" class="tab-panel hidden space-y-4"></section>
     <section id="tab-mantenimiento" class="tab-panel hidden space-y-4"></section>
   </main>
 
-  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-8 text-[9px] font-medium"></nav>
+  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-7 text-[9px] font-medium"></nav>
 
   <!-- MODAL DATOS -->
   <div id="dataModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
@@ -361,9 +361,134 @@
           }
         },
         eventos: [
-          { id: 'e1', date: '2026-09-03', endDate: '2026-09-03', type: 'Cumpleaños', title: 'Cumple María', person: 'María', resource: 'Salita de entrada' },
-          { id: 'e2', date: '2026-09-04', endDate: '2026-09-06', type: 'Ausencia', title: 'Teresa en Madrid', person: 'Teresa', resource: '' }
-        ],
+            {"id": "xls-5", "date": "2026-09-03", "endDate": "2026-09-03", "type": "Cumpleaños", "title": "Reunión comunitaria: 5:00-6:30 sobre la preparación al PC y varios. Cumple María (celebramos en comida)", "person": "María", "resource": ""},
+            {"id": "xls-6", "date": "2026-09-04", "endDate": "2026-09-06", "type": "Ausencia", "title": "Teresa en Madrid, visita familiar", "person": "Teresa", "resource": ""},
+            {"id": "xls-7", "date": "2026-09-07", "endDate": "2026-09-07", "type": "Reunión", "title": "TC: corte presupuestal del curso", "person": "Casa", "resource": ""},
+            {"id": "xls-8", "date": "2026-09-08", "endDate": "2026-09-08", "type": "Cumpleaños", "title": "39 aniversario consagración Lorli", "person": "Lorli", "resource": ""},
+            {"id": "xls-9", "date": "2026-09-11", "endDate": "2026-09-13", "type": "Festivo", "title": "PC: comenzamos el viernes (Festivo) a las 12:00", "person": "Casa", "resource": ""},
+            {"id": "xls-10", "date": "2026-09-14", "endDate": "2026-09-14", "type": "Reunión", "title": "No TC", "person": "Casa", "resource": ""},
+            {"id": "xls-11", "date": "2026-09-15", "endDate": "2026-09-15", "type": "Ausencia", "title": "Inauguración de la sección de adultos a las 20:40", "person": "Casa", "resource": ""},
+            {"id": "xls-12", "date": "2026-09-19", "endDate": "2026-09-19", "type": "Reunión", "title": "Jornada de formadores de la localidad", "person": "Casa", "resource": ""},
+            {"id": "xls-13", "date": "2026-09-21", "endDate": "2026-09-21", "type": "Reunión", "title": "TC: Calendario y Lectio", "person": "Casa", "resource": ""},
+            {"id": "xls-14", "date": "2026-09-25", "endDate": "2026-09-27", "type": "Cumpleaños", "title": "Lorli boda de Ari (mi sobrina)", "person": "Lorli", "resource": ""},
+            {"id": "xls-15", "date": "2026-09-26", "endDate": "2026-09-26", "type": "Ausencia", "title": "Viene a desayunar Vero Casales", "person": "Casa", "resource": ""},
+            {"id": "xls-16", "date": "2026-09-27", "endDate": "2026-09-27", "type": "Reunión", "title": "Retiro de mes / Cena con los papás de Isa (por confirmar)", "person": "Isa", "resource": ""},
+            {"id": "xls-17", "date": "2026-09-28", "endDate": "2026-09-28", "type": "Reunión", "title": "TC: Presentación del presupuesto 2027", "person": "Casa", "resource": ""},
+            {"id": "xls-18", "date": "2026-09-30", "endDate": "2026-10-04", "type": "Reunión", "title": "Teresa en Madrid CT y plenaria", "person": "Teresa", "resource": ""},
+            {"id": "xls-19", "date": "2026-09-30", "endDate": "2026-09-30", "type": "Ausencia", "title": "Cena con respons RC (20)", "person": "Casa", "resource": ""},
+            {"id": "xls-21", "date": "2026-10-30", "endDate": "2026-10-04", "type": "Reunión", "title": "Teresa en Madrid CT y plenaria", "person": "Teresa", "resource": ""},
+            {"id": "xls-22", "date": "2026-10-02", "endDate": "2026-10-04", "type": "Ausencia", "title": "Helen en Yios Academy Madrid; Lorli en Emaús", "person": "Lorli, Helen", "resource": ""},
+            {"id": "xls-23", "date": "2026-10-02", "endDate": "2026-10-04", "type": "Ausencia", "title": "María en visita familiar", "person": "María", "resource": ""},
+            {"id": "xls-24", "date": "2026-10-04", "endDate": "2026-10-07", "type": "Ausencia", "title": "Mónica Ibáñez en casa (Visita en cuarto secretaría)", "person": "Casa", "resource": ""},
+            {"id": "xls-25", "date": "2026-10-04", "endDate": "2026-10-10", "type": "Ausencia", "title": "Camino De Santiago (María e Isa)", "person": "María, Isa", "resource": ""},
+            {"id": "xls-26", "date": "2026-10-09", "endDate": "2026-10-11", "type": "Ausencia", "title": "Helen en Rumbo?", "person": "Helen", "resource": ""},
+            {"id": "xls-27", "date": "2026-10-08", "endDate": "2026-10-08", "type": "Ausencia", "title": "Leti Vera una noche en casa (Secretaría)", "person": "Casa", "resource": ""},
+            {"id": "xls-28", "date": "2026-10-09", "endDate": "2026-10-11", "type": "Ausencia", "title": "Esther, Lorli y Leti Vera FILOI", "person": "Lorli, Esther", "resource": ""},
+            {"id": "xls-29", "date": "2026-10-11", "endDate": "2026-10-12", "type": "Ausencia", "title": "Leti una noche en casa (Secretaría)", "person": "Casa", "resource": ""},
+            {"id": "xls-30", "date": "2026-10-12", "endDate": "2026-10-12", "type": "Festivo", "title": "Festivo Virgen del Pilar", "person": "Casa", "resource": ""},
+            {"id": "xls-31", "date": "2026-10-13", "endDate": "2026-10-13", "type": "Cumpleaños", "title": "2do Aniversario mamá de Lorli. Birgit en misa y desayuno", "person": "Lorli", "resource": ""},
+            {"id": "xls-32", "date": "2026-10-17", "endDate": "2026-10-17", "type": "Cumpleaños", "title": "Helen en Boda de Sergi y Saray", "person": "Helen", "resource": ""},
+            {"id": "xls-33", "date": "2026-10-17", "endDate": "2026-10-19", "type": "Ausencia", "title": "Comunidad de Burdeos en casa (Visitas 1, Visitas 2, Sala arriba, cuarto plancha). Solo Patricia K. se va el 20", "person": "Casa", "resource": ""},
+            {"id": "xls-34", "date": "2026-10-18", "endDate": "2026-10-18", "type": "Reunión", "title": "Retiro de mes", "person": "Casa", "resource": ""},
+            {"id": "xls-35", "date": "2026-10-19", "endDate": "2026-10-24", "type": "Ausencia", "title": "Lorli en Madrid", "person": "Lorli", "resource": ""},
+            {"id": "xls-36", "date": "2026-10-21", "endDate": "2026-10-21", "type": "Ausencia", "title": "Cristina Villaseñor una noche (V2)", "person": "Casa", "resource": ""},
+            {"id": "xls-37", "date": "2026-10-22", "endDate": "2026-10-25", "type": "Ausencia", "title": "Jenny en Madrid en Curso CTP", "person": "Jenny", "resource": ""},
+            {"id": "xls-38", "date": "2026-10-23", "endDate": "2026-10-26", "type": "Ausencia", "title": "Esther visita familiar", "person": "Esther", "resource": ""},
+            {"id": "xls-39", "date": "2026-10-23", "endDate": "2026-10-25", "type": "Ausencia", "title": "Helen en Bartimeo", "person": "Helen", "resource": ""},
+            {"id": "xls-40", "date": "2026-10-23", "endDate": "2026-10-25", "type": "Ausencia", "title": "María en Oropesa con sus padres", "person": "María", "resource": ""},
+            {"id": "xls-41", "date": "2026-10-26", "endDate": "2026-10-29", "type": "Ausencia", "title": "Elena Orozco en casa (visitas 1)", "person": "Casa", "resource": ""},
+            {"id": "xls-42", "date": "2026-10-30", "endDate": "2026-10-02", "type": "Ausencia", "title": "Fin de semana de descanso: Se acordó que en los colegios el 2 nos lo tomábamos LLCC y CRC", "person": "Casa", "resource": ""},
+            {"id": "xls-43", "date": "2026-10-31", "endDate": "2026-10-31", "type": "Ausencia", "title": "Cristy Villaseñor (V2) y Lucía Macías (V2) una noche", "person": "Lucía", "resource": ""},
+            {"id": "xls-45", "date": "2026-11-02", "endDate": "2026-11-02", "type": "Ausencia", "title": "Regreso del FSD y visita al cementerio", "person": "Casa", "resource": ""},
+            {"id": "xls-47", "date": "2026-11-06", "endDate": "2026-11-08", "type": "Ausencia", "title": "Helen y Lorli en Effetá", "person": "Lorli, Helen", "resource": ""},
+            {"id": "xls-48", "date": "2026-11-06", "endDate": "2026-11-13", "type": "Ausencia", "title": "Perla González (V1)", "person": "Casa", "resource": ""},
+            {"id": "xls-49", "date": "2026-11-07", "endDate": "2026-11-09", "type": "Ausencia", "title": "CristyVillaseñor (V2), Ceci Bayón (Cuarto Helen)", "person": "Helen", "resource": ""},
+            {"id": "xls-50", "date": "2026-11-08", "endDate": "2026-11-13", "type": "Ausencia", "title": "Helen en Medjugorge RMSI", "person": "Helen", "resource": ""},
+            {"id": "xls-51", "date": "2026-11-10", "endDate": "2026-11-16", "type": "Ausencia", "title": "TS a Madrid Formación de directoras", "person": "Teresa", "resource": ""},
+            {"id": "xls-52", "date": "2026-11-13", "endDate": "2026-11-15", "type": "Ausencia", "title": "Colabs de Sevilla 2 noches (V1 y V2)", "person": "Casa", "resource": ""},
+            {"id": "xls-53", "date": "2026-11-13", "endDate": "2026-11-16", "type": "Ausencia", "title": "Vero Mendieta (cuarto de Teresa)", "person": "Teresa", "resource": ""},
+            {"id": "xls-54", "date": "2026-11-15", "endDate": "2026-11-15", "type": "Reunión", "title": "Retiro de mes", "person": "Casa", "resource": ""},
+            {"id": "xls-55", "date": "2026-11-16", "endDate": "2026-11-16", "type": "Ausencia", "title": "Jessica M. y Sonia (V1 y V2)", "person": "Casa", "resource": ""},
+            {"id": "xls-56", "date": "2026-11-21", "endDate": "2026-11-21", "type": "Ausencia", "title": "Celebracion de localidad Cristo Rey", "person": "Casa", "resource": ""},
+            {"id": "xls-57", "date": "2026-11-22", "endDate": "2026-11-22", "type": "Ausencia", "title": "Cristo Rey", "person": "Casa", "resource": ""},
+            {"id": "xls-58", "date": "2026-11-25", "endDate": "2026-11-25", "type": "Ausencia", "title": "Misa de acción de gracias por la SVA", "person": "Casa", "resource": ""},
+            {"id": "xls-59", "date": "2026-11-27", "endDate": "2026-11-29", "type": "Ausencia", "title": "TS en triduo sras", "person": "Teresa", "resource": ""},
+            {"id": "xls-60", "date": "2026-11-27", "endDate": "2026-11-29", "type": "Ausencia", "title": "Helen y Lorli en Yios universitarios", "person": "Lorli, Helen", "resource": ""},
+            {"id": "xls-61", "date": "2026-11-29", "endDate": "2026-11-29", "type": "Reunión", "title": "elecciones  de presidencia", "person": "Casa", "resource": ""},
+            {"id": "xls-62", "date": "2026-11-29", "endDate": "2026-11-29", "type": "Ausencia", "title": "1º domingo de Adviento", "person": "Casa", "resource": ""},
+            {"id": "xls-63", "date": "2026-11-30", "endDate": "2026-11-30", "type": "Ausencia", "title": "Taís Gea (V2)", "person": "Casa", "resource": ""},
+            {"id": "xls-65", "date": "2026-12-02", "endDate": "2026-12-09", "type": "Ausencia", "title": "María en visita familiar", "person": "María", "resource": ""},
+            {"id": "xls-66", "date": "2026-12-03", "endDate": "2026-12-08", "type": "Ausencia", "title": "Taís Gea (V2)", "person": "Casa", "resource": ""},
+            {"id": "xls-67", "date": "2026-12-04", "endDate": "2026-12-07", "type": "Ausencia", "title": "Esther y Lorli en Valencia", "person": "Lorli, Esther", "resource": ""},
+            {"id": "xls-68", "date": "2026-12-04", "endDate": "2026-12-08", "type": "Ausencia", "title": "Luiza Mendes en casa (V1)", "person": "Casa", "resource": ""},
+            {"id": "xls-69", "date": "2026-12-05", "endDate": "2026-12-08", "type": "Ausencia", "title": "Copa Ecyd", "person": "Casa", "resource": ""},
+            {"id": "xls-70", "date": "2026-12-05", "endDate": "2026-12-08", "type": "Ausencia", "title": "Maida Ureta 3 noches en casa (cuarto María)", "person": "María", "resource": ""},
+            {"id": "xls-71", "date": "2026-12-07", "endDate": "2026-12-12", "type": "Ausencia", "title": "Lorli en Madrid: votos perpetuos de Michaela Weimann", "person": "Lorli", "resource": ""},
+            {"id": "xls-72", "date": "2026-12-07", "endDate": "2026-12-07", "type": "Ausencia", "title": "LE", "person": "Casa", "resource": ""},
+            {"id": "xls-73", "date": "2026-12-11", "endDate": "2026-12-13", "type": "Ausencia", "title": "Esther y Teresa SPONSUS II", "person": "Teresa, Esther", "resource": ""},
+            {"id": "xls-74", "date": "2026-12-12", "endDate": "2026-12-12", "type": "Ausencia", "title": "Festival Navidad Hg y RMSI", "person": "Casa", "resource": ""},
+            {"id": "xls-75", "date": "2026-12-14", "endDate": "2026-12-14", "type": "Ausencia", "title": "Comida comunitaria (regalo mamá de Esther)", "person": "Esther", "resource": ""},
+            {"id": "xls-76", "date": "2026-12-14", "endDate": "2026-12-14", "type": "Ausencia", "title": "Cena equipo directivo Adultos RC", "person": "Casa", "resource": ""},
+            {"id": "xls-77", "date": "2026-12-16", "endDate": "2026-12-16", "type": "Reunión", "title": "Retiro de Navidad y Brindis adultos", "person": "Casa", "resource": ""},
+            {"id": "xls-78", "date": "2026-12-17", "endDate": "2026-12-17", "type": "Ausencia", "title": "Llegan sobrinas de Mariana", "person": "Mariana", "resource": ""},
+            {"id": "xls-79", "date": "2026-12-21", "endDate": "2026-12-21", "type": "Ausencia", "title": "Último día de clases", "person": "Casa", "resource": ""},
+            {"id": "xls-80", "date": "2026-12-22", "endDate": "2026-12-22", "type": "Ausencia", "title": "Comida con los Padres", "person": "Casa", "resource": ""},
+            {"id": "xls-81", "date": "2026-12-27", "endDate": "2026-12-27", "type": "Ausencia", "title": "Conferencia de Nancy", "person": "Casa", "resource": ""},
+            {"id": "xls-82", "date": "2026-12-27", "endDate": "2026-12-27", "type": "Ausencia", "title": "Se van las sobrinas de Mariana", "person": "Mariana", "resource": ""},
+            {"id": "xls-83", "date": "2026-12-27", "endDate": "2026-12-27", "type": "Ausencia", "title": "Se van las colabs", "person": "Casa", "resource": ""},
+            {"id": "xls-84", "date": "2026-12-28", "endDate": "2026-12-04", "type": "Ausencia", "title": "Días en Madrid", "person": "Casa", "resource": ""},
+            {"id": "xls-85", "date": "2026-12-31", "endDate": "2026-12-31", "type": "Reunión", "title": "Retiro fin de año", "person": "Casa", "resource": ""},
+            {"id": "xls-87", "date": "2027-01-01", "endDate": "2027-01-10", "type": "Ausencia", "title": "Helen posible Ejercicios", "person": "Helen", "resource": ""},
+            {"id": "xls-88", "date": "2027-01-03", "endDate": "2027-01-03", "type": "Ausencia", "title": "Vuelven las colabs", "person": "Casa", "resource": ""},
+            {"id": "xls-89", "date": "2027-01-03", "endDate": "2027-01-07", "type": "Ausencia", "title": "María en visita familiar", "person": "María", "resource": ""},
+            {"id": "xls-90", "date": "2027-01-03", "endDate": "2027-01-07", "type": "Ausencia", "title": "Esther visita familiar", "person": "Esther", "resource": ""},
+            {"id": "xls-91", "date": "2027-01-11", "endDate": "2027-01-15", "type": "Ausencia", "title": "Helen en Roma", "person": "Helen", "resource": ""},
+            {"id": "xls-92", "date": "2027-01-08", "endDate": "2027-01-08", "type": "Ausencia", "title": "Reinicio de clases", "person": "Casa", "resource": ""},
+            {"id": "xls-93", "date": "2027-01-22", "endDate": "2027-01-24", "type": "Ausencia", "title": "Helen en Triduo jóvenes", "person": "Helen", "resource": ""},
+            {"id": "xls-95", "date": "2027-01-22", "endDate": "2027-01-24", "type": "Ausencia", "title": "encuentro mayores Esther", "person": "Esther", "resource": ""},
+            {"id": "xls-96", "date": "2027-01-24", "endDate": "2027-01-24", "type": "Reunión", "title": "Retiro de mes", "person": "Casa", "resource": ""},
+            {"id": "xls-97", "date": "2027-01-29", "endDate": "2027-01-31", "type": "Ausencia", "title": "Esther SPONSUS I", "person": "Esther", "resource": ""},
+            {"id": "xls-99", "date": "2027-02-05", "endDate": "2027-02-07", "type": "Ausencia", "title": "Helen y/ o Lorli en Rumbo Madrid", "person": "Lorli, Helen", "resource": ""},
+            {"id": "xls-100", "date": "2027-02-05", "endDate": "2027-02-07", "type": "Ausencia", "title": "cursillo sras Madrid", "person": "Casa", "resource": ""},
+            {"id": "xls-101", "date": "2027-02-08", "endDate": "2027-02-08", "type": "Ausencia", "title": "LE de Hg y RMSI", "person": "Casa", "resource": ""},
+            {"id": "xls-102", "date": "2027-02-10", "endDate": "2027-02-10", "type": "Ausencia", "title": "Miércoles de ceniza", "person": "Casa", "resource": ""},
+            {"id": "xls-103", "date": "2027-02-12", "endDate": "2027-02-14", "type": "Ausencia", "title": "Triduo de renovación de votos", "person": "Casa", "resource": ""},
+            {"id": "xls-104", "date": "2027-02-14", "endDate": "2027-02-14", "type": "Ausencia", "title": "1º Domingo de Cuaresma", "person": "Casa", "resource": ""},
+            {"id": "xls-105", "date": "2027-02-19", "endDate": "2027-02-26", "type": "Ausencia", "title": "Esther Verona/Roma", "person": "Esther", "resource": ""},
+            {"id": "xls-106", "date": "2027-02-19", "endDate": "2027-02-21", "type": "Reunión", "title": "Helen y Lorli en Jornada Formadores Tortosa", "person": "Lorli, Helen", "resource": ""},
+            {"id": "xls-107", "date": "2027-02-26", "endDate": "2027-02-28", "type": "Ausencia", "title": "Helen en Yios Academy Madrid", "person": "Helen", "resource": ""},
+            {"id": "xls-108", "date": "2027-02-26", "endDate": "2027-02-28", "type": "Ausencia", "title": "Esther FILOI", "person": "Esther", "resource": ""},
+            {"id": "xls-110", "date": "2027-03-03", "endDate": "2027-03-05", "type": "Ausencia", "title": "Torneo deportivo RMSI Collell (María)", "person": "María", "resource": ""},
+            {"id": "xls-111", "date": "2027-03-05", "endDate": "2027-03-07", "type": "Ausencia", "title": "Helen y Lorli en Yios profs", "person": "Lorli, Helen", "resource": ""},
+            {"id": "xls-112", "date": "2027-03-19", "endDate": "2027-03-21", "type": "Ausencia", "title": "Helen en Bartimeo", "person": "Helen", "resource": ""},
+            {"id": "xls-113", "date": "2027-03-19", "endDate": "2027-03-19", "type": "Ausencia", "title": "Viernes de dolores. Via Crucis de localidad.", "person": "Casa", "resource": ""},
+            {"id": "xls-114", "date": "2027-03-21", "endDate": "2027-03-21", "type": "Ausencia", "title": "Domingo de Ramos", "person": "Casa", "resource": ""},
+            {"id": "xls-115", "date": "2027-03-20", "endDate": "2027-03-24", "type": "Ausencia", "title": "María en visita familiar", "person": "María", "resource": ""},
+            {"id": "xls-116", "date": "2027-03-24", "endDate": "2027-03-28", "type": "Ausencia", "title": "Helen y Lorli en actividades de Semana Santa", "person": "Lorli, Helen", "resource": ""},
+            {"id": "xls-117", "date": "2027-03-24", "endDate": "2027-03-28", "type": "Ausencia", "title": "Esther FAMILIA MISIONERA", "person": "Esther", "resource": ""},
+            {"id": "xls-119", "date": "2027-04-01", "endDate": "2027-04-04", "type": "Ausencia", "title": "ejercicios ignacianos RC Esther", "person": "Esther", "resource": ""},
+            {"id": "xls-120", "date": "2027-04-09", "endDate": "2027-04-11", "type": "Ausencia", "title": "Encuentro territorial Madrid", "person": "Casa", "resource": ""},
+            {"id": "xls-121", "date": "2027-04-10", "endDate": "2027-04-10", "type": "Cumpleaños", "title": "Helen en Boda Clau Heras", "person": "Helen", "resource": ""},
+            {"id": "xls-122", "date": "2027-04-17", "endDate": "2027-04-17", "type": "Cumpleaños", "title": "Helen en Boda Cata Puig", "person": "Helen", "resource": ""},
+            {"id": "xls-123", "date": "2027-04-16", "endDate": "2027-04-18", "type": "Ausencia", "title": "triduo mixto sección RC Esther", "person": "Esther", "resource": ""},
+            {"id": "xls-124", "date": "2027-04-21", "endDate": "2027-04-21", "type": "Reunión", "title": "Reunión del calendario de la localidad", "person": "Casa", "resource": ""},
+            {"id": "xls-125", "date": "2027-04-22", "endDate": "2027-04-25", "type": "Reunión", "title": "Reunión de directoras", "person": "Casa", "resource": ""},
+            {"id": "xls-126", "date": "2027-04-23", "endDate": "2027-04-25", "type": "Reunión", "title": "retiro sanación RC Esther", "person": "Esther", "resource": ""},
+            {"id": "xls-127", "date": "2027-04-25", "endDate": "2027-04-25", "type": "Reunión", "title": "Retiro de mes", "person": "Casa", "resource": ""},
+            {"id": "xls-129", "date": "2027-05-01", "endDate": "2027-05-01", "type": "Ausencia", "title": "peregrinación a MONTSERRAT Y MANRESA Esther", "person": "Esther", "resource": ""},
+            {"id": "xls-130", "date": "2027-05-03", "endDate": "2027-05-07", "type": "Ausencia", "title": "Visita Canónica", "person": "Casa", "resource": ""},
+            {"id": "xls-131", "date": "2027-05-07", "endDate": "2027-05-09", "type": "Reunión", "title": "Esther Retiro sanación Barna", "person": "Esther", "resource": ""},
+            {"id": "xls-132", "date": "2027-05-14", "endDate": "2027-05-17", "type": "Ausencia", "title": "Fin de semana de descanso", "person": "Casa", "resource": ""},
+            {"id": "xls-133", "date": "2027-05-18", "endDate": "2027-05-18", "type": "Ausencia", "title": "LE  del Hg y RMSI", "person": "Casa", "resource": ""},
+            {"id": "xls-134", "date": "2027-05-21", "endDate": "2027-05-23", "type": "Ausencia", "title": "Esther SPONSUS I", "person": "Esther", "resource": ""},
+            {"id": "xls-135", "date": "2027-05-23", "endDate": "2027-05-23", "type": "Reunión", "title": "Retiro de mes. Stma Trinidad", "person": "Casa", "resource": ""},
+            {"id": "xls-137", "date": "2027-05-27", "endDate": "2027-05-27", "type": "Ausencia", "title": "Procesión del Corpus Christi", "person": "Casa", "resource": ""},
+            {"id": "xls-138", "date": "2027-05-28", "endDate": "2027-05-30", "type": "Ausencia", "title": "Esther ENCAMINA2", "person": "Esther", "resource": ""},
+            {"id": "xls-140", "date": "2027-06-04", "endDate": "2027-06-04", "type": "Ausencia", "title": "Sagrado Corazón de Jesús", "person": "Casa", "resource": ""},
+            {"id": "xls-141", "date": "2027-06-01", "endDate": "2027-06-03", "type": "Reunión", "title": "reunión dtres sección Basilea Esther", "person": "Esther", "resource": ""},
+            {"id": "xls-142", "date": "2027-06-05", "endDate": "2027-06-05", "type": "Reunión", "title": "jornada de formadores Esther", "person": "Esther", "resource": ""},
+            {"id": "xls-143", "date": "2027-06-20", "endDate": "2027-06-20", "type": "Reunión", "title": "Retiro de mes", "person": "Casa", "resource": ""}
+          ],
         trimestres: [
           {
             id: 't1', periodo: 'Oct-Dic', encargadas: ['Helen', 'Jenny'],
@@ -487,14 +612,13 @@
     }
 
     const TABS = [
-      { id: 'comedor', label: 'Comedor', short: 'Comedor', icon: '🍽️', role: 'Convivencia' },
-      { id: 'reservas', label: 'Reservas', short: 'Reservas', icon: '🚗', role: 'Convivencia' },
-      { id: 'teresa', label: 'Acompañando a Teresa', short: 'Teresa', icon: '🩺', role: 'Convivencia' },
-      { id: 'misa', label: 'Misa', short: 'Misa', icon: '🕯️', role: 'Convivencia' },
-      { id: 'calendario', label: 'Calendario', short: 'Calend.', icon: '📅', role: 'Convivencia' },
-      { id: 'trimestres', label: 'Trimestres', short: 'Trim.', icon: '📆', role: 'Organización' },
-      { id: 'cocina', label: 'Cocina y Lav.', short: 'Cocina', icon: '🥬', role: 'Organización' },
-      { id: 'mantenimiento', label: 'Mantenimiento', short: 'Averías', icon: '🛠️', role: 'Cuidado de la casa' }
+      { id: 'comedor', label: 'Comedor', short: 'Comedor', icon: '🍽️', desc: 'Apuntarte, no me quedo y aviso de faltantes' },
+      { id: 'coches', label: 'Coches', short: 'Coches', icon: '🚗', desc: 'Calendario semanal de Fabia, Furgo y Citroën' },
+      { id: 'espacios', label: 'Espacios', short: 'Salas', icon: '🛋️', desc: 'Salita entrada, 3r piso, Biblioteca y Terraza' },
+      { id: 'teresa', label: 'Acompañando a Teresa', short: 'Teresa', icon: '🩺', desc: 'Citas semanales y acompañantes' },
+      { id: 'misa', label: 'Misa', short: 'Misa', icon: '🕯️', desc: 'Asistencia, invitados y quórum de 4' },
+      { id: 'calendario', label: 'Calendario', short: 'Calend.', icon: '📅', desc: 'Visión semanal de eventos y ausencias' },
+      { id: 'mantenimiento', label: 'Mantenimiento', short: 'Averías', icon: '🛠️', desc: 'Partes y seguimiento de reparaciones' }
     ];
 
     function renderNav() {
@@ -565,7 +689,6 @@
       const sel = document.getElementById('headerUserSelect');
       sel.innerHTML = `<option value="">Invitado (consulta)</option>` +
         PERFILES_BASE.map(p => `<option value="${p.name}" ${session?.user === p.name ? 'selected' : ''}>${p.name}</option>`).join('');
-      document.getElementById('headerRoleBadge').textContent = `Enfoque: ${session?.role || 'Convivencia'}`;
       document.getElementById('activeUserHighlight').textContent = session?.user ? `Tus registros resaltados: ${session.user}` : 'Modo consulta';
     }
 
@@ -580,12 +703,29 @@
     }
 
     // 1. COMEDOR
+    function getMealStatus(iso, meal, person) {
+      const entry = state.comedor[`${iso}_${meal}_${person}`];
+      if (!entry) return null;
+      if (typeof entry === 'string') return { status: entry, guests: 0, note: '' };
+      return { status: entry.status || 'yes', guests: Number(entry.guests) || 0, note: entry.note || '' };
+    }
+
     function renderComedor() {
       const container = document.getElementById('tab-comedor');
       const days = getWeekDays(weekOffset);
       const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
       const currentUser = session?.user || '';
       const mealLabels = { desayuno: 'Desayuno', comida: 'Comida', cena: 'Cena' };
+
+      const missingByDay = days.map((d, idx) => {
+        const iso = formatISO(d);
+        const elig = getMealEligibility(iso);
+        const activeMeals = ['desayuno', 'comida', 'cena'].filter(m => elig[m]);
+        const missingPeople = PERFILES_BASE.filter(p =>
+          activeMeals.some(m => !getMealStatus(iso, m, p.name))
+        ).map(p => p.name);
+        return { iso, label: `${dayNames[idx]} ${d.getDate()}`, missingPeople };
+      }).filter(x => x.missingPeople.length > 0);
 
       const cardsHtml = days.map((d, idx) => {
         const iso = formatISO(d);
@@ -595,31 +735,34 @@
 
         const mealsHtml = ['desayuno', 'comida', 'cena'].map(meal => {
           if (!elig[meal]) return `<div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-2.5 text-center text-[11px] text-slate-400">${mealLabels[meal]} · No aplica</div>`;
-          const attendees = PERFILES_BASE.filter(p => state.comedor[`${iso}_${meal}_${p.name}`]);
-          const houseCount = attendees.length;
-          const guestCount = attendees.reduce((acc, p) => acc + (Number(state.comedor[`${iso}_${meal}_${p.name}`]?.guests) || 0), 0);
-          const mineEntry = currentUser ? state.comedor[`${iso}_${meal}_${currentUser}`] : null;
-          const isChecked = Boolean(mineEntry);
+          const yesPeople = PERFILES_BASE.filter(p => getMealStatus(iso, meal, p.name)?.status === 'yes');
+          const noPeople = PERFILES_BASE.filter(p => getMealStatus(iso, meal, p.name)?.status === 'no');
+          const pendingPeople = PERFILES_BASE.filter(p => !getMealStatus(iso, meal, p.name));
+          const houseCount = yesPeople.length;
+          const guestCount = yesPeople.reduce((acc, p) => acc + (getMealStatus(iso, meal, p.name)?.guests || 0), 0);
+          const mine = currentUser ? getMealStatus(iso, meal, currentUser) : null;
 
           return `
-            <div class="rounded-xl border p-2.5 space-y-2 ${isChecked ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-950/40 mine-card' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}">
+            <div class="rounded-xl border p-2.5 space-y-2 ${mine?.status === 'yes' ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-950/40 mine-card' : mine?.status === 'no' ? 'border-slate-300 bg-slate-100/70 dark:bg-slate-800/50 mine-card' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-semibold">${mealLabels[meal]}</span>
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${houseCount}+${guestCount}=${houseCount + guestCount}</span>
               </div>
-              <button type="button" data-meal-toggle="${iso}|${meal}" class="w-full py-1.5 rounded-lg text-xs font-semibold ${isChecked ? 'bg-brand-600 text-white hover:bg-brand-700' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'}">${isChecked ? '✓ Apuntada' : '+ Apuntarme'}</button>
-              ${isChecked ? `
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" data-meal-set="${iso}|${meal}|yes" class="py-1.5 rounded-lg text-[11px] font-semibold ${mine?.status === 'yes' ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'}">✓ Me quedo</button>
+                <button type="button" data-meal-set="${iso}|${meal}|no" class="py-1.5 rounded-lg text-[11px] font-semibold ${mine?.status === 'no' ? 'bg-slate-700 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'}">✕ No me quedo</button>
+              </div>
+              ${mine?.status === 'yes' ? `
                 <div class="flex items-center gap-1.5">
                   <label class="text-[10px] text-slate-500">Invitados:</label>
-                  <input type="number" min="0" max="20" value="${mineEntry.guests || 0}" data-meal-guests="${iso}|${meal}" class="w-14 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-xs" />
+                  <input type="number" min="0" max="20" value="${mine.guests || 0}" data-meal-guests="${iso}|${meal}" class="w-14 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-xs" />
                 </div>
-                <input type="text" value="${mineEntry.note || ''}" placeholder="Nota..." data-meal-note="${iso}|${meal}" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px]" />
+                <input type="text" value="${mine.note || ''}" placeholder="Nota..." data-meal-note="${iso}|${meal}" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px]" />
               ` : ''}
-              <div class="flex flex-wrap gap-1">
-                ${attendees.map(p => {
-                  const e = state.comedor[`${iso}_${meal}_${p.name}`];
-                  return `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${p.name === currentUser ? 'bg-brand-600 text-white font-semibold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${p.name}${e.guests ? ` +${e.guests}` : ''}${e.note ? ` (${e.note})` : ''}</span>`;
-                }).join('') || '<span class="text-[10px] text-slate-400">Sin apuntadas</span>'}
+              <div class="text-[10px] space-y-1">
+                <div><span class="font-semibold text-emerald-700 dark:text-emerald-300">Van:</span> ${yesPeople.map(p => { const e = getMealStatus(iso, meal, p.name); return `${p.name}${e.guests ? ` +${e.guests}` : ''}`; }).join(', ') || '—'}</div>
+                <div><span class="font-semibold text-slate-500">No van:</span> ${noPeople.map(p => p.name).join(', ') || '—'}</div>
+                ${pendingPeople.length ? `<div class="text-amber-700 dark:text-amber-300 font-medium">Sin rellenar: ${pendingPeople.map(p => p.name).join(', ')}</div>` : ''}
               </div>
             </div>`;
         }).join('');
@@ -642,13 +785,22 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold">Comedor (TeamPulse)</h2>
-              <p class="text-xs text-slate-500">Desayunos: lun–dom · Comidas: lun, sáb, dom y festivos · Cenas: lun–vie.</p>
+              <p class="text-xs text-slate-500">Marca «Me quedo» o «No me quedo» para confirmar que has entrado a rellenar.</p>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="mealNoWeekBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">No me quedo toda la semana</button>
+              <button id="mealAvisoBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600">Generar aviso pendientes</button>
               <button id="mealPrevWeek" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700">← Sem.</button>
               <button id="mealTodayBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
               <button id="mealNextWeek" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700">Sem. →</button>
             </div>
+          </div>
+          <div id="mealAvisoBox" class="hidden rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-900 dark:text-amber-200">Aviso de personas sin rellenar esta semana</span>
+              <button id="copyMealAvisoBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 text-white">Copiar aviso</button>
+            </div>
+            <textarea id="mealAvisoText" rows="3" readonly class="w-full rounded-lg border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 p-2 text-xs"></textarea>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">${cardsHtml}</div>
         </div>`;
@@ -657,13 +809,51 @@
       document.getElementById('mealNextWeek').onclick = () => { weekOffset++; renderComedor(); };
       document.getElementById('mealTodayBtn').onclick = () => { weekOffset = 0; renderComedor(); };
 
-      container.querySelectorAll('[data-meal-toggle]').forEach(btn => {
+      document.getElementById('mealNoWeekBtn').onclick = () => {
+        if (!currentUser) return toast('Selecciona tu nombre primero', 'warn');
+        days.forEach(d => {
+          const iso = formatISO(d);
+          const elig = getMealEligibility(iso);
+          ['desayuno', 'comida', 'cena'].forEach(meal => {
+            if (elig[meal]) state.comedor[`${iso}_${meal}_${currentUser}`] = { status: 'no', guests: 0, note: '' };
+          });
+        });
+        saveState(state);
+        toast(`Marcado «No me quedo» toda la semana para ${currentUser}`, 'success');
+        renderComedor();
+      };
+
+      document.getElementById('mealAvisoBtn').onclick = () => {
+        const box = document.getElementById('mealAvisoBox');
+        const txt = document.getElementById('mealAvisoText');
+        if (!missingByDay.length) {
+          txt.value = '¡Todas han rellenado el comedor esta semana!';
+        } else {
+          const lines = missingByDay.map(x => `• ${x.label} (${x.iso}): ${x.missingPeople.join(', ')}`);
+          txt.value = `Aviso comedor — faltan por rellenar:
+${lines.join('
+')}`;
+        }
+        box.classList.remove('hidden');
+      };
+
+      document.getElementById('copyMealAvisoBtn').onclick = async () => {
+        const val = document.getElementById('mealAvisoText').value;
+        try { await navigator.clipboard.writeText(val); toast('Aviso copiado al portapapeles', 'success'); }
+        catch { toast('Selecciona y copia el texto del aviso', 'info'); }
+      };
+
+      container.querySelectorAll('[data-meal-set]').forEach(btn => {
         btn.onclick = () => {
-          if (!currentUser) return toast('Selecciona tu perfil primero', 'warn');
-          const [iso, meal] = btn.dataset.mealToggle.split('|');
+          if (!currentUser) return toast('Selecciona tu nombre primero', 'warn');
+          const [iso, meal, status] = btn.dataset.mealSet.split('|');
           const key = `${iso}_${meal}_${currentUser}`;
-          if (state.comedor[key]) delete state.comedor[key];
-          else state.comedor[key] = { guests: 0, note: '' };
+          const prev = getMealStatus(iso, meal, currentUser);
+          if (prev && prev.status === status) {
+            delete state.comedor[key];
+          } else {
+            state.comedor[key] = { status, guests: status === 'yes' ? (prev?.guests || 0) : 0, note: status === 'yes' ? (prev?.note || '') : '' };
+          }
           saveState(state);
           renderComedor();
         };
@@ -672,43 +862,39 @@
         inp.onchange = () => {
           const [iso, meal] = inp.dataset.mealGuests.split('|');
           const key = `${iso}_${meal}_${currentUser}`;
-          if (state.comedor[key]) { state.comedor[key].guests = Math.max(0, parseInt(inp.value, 10) || 0); saveState(state); renderComedor(); }
+          const cur = getMealStatus(iso, meal, currentUser) || { status: 'yes', guests: 0, note: '' };
+          state.comedor[key] = { ...cur, guests: Math.max(0, parseInt(inp.value, 10) || 0) };
+          saveState(state); renderComedor();
         };
       });
       container.querySelectorAll('[data-meal-note]').forEach(inp => {
         inp.onchange = () => {
           const [iso, meal] = inp.dataset.mealNote.split('|');
           const key = `${iso}_${meal}_${currentUser}`;
-          if (state.comedor[key]) { state.comedor[key].note = inp.value.trim(); saveState(state); }
+          const cur = getMealStatus(iso, meal, currentUser) || { status: 'yes', guests: 0, note: '' };
+          state.comedor[key] = { ...cur, note: inp.value.trim() };
+          saveState(state);
         };
       });
     }
 
-    // 2. RESERVAS (Calendario semanal + formulario)
-    function parseTimeRange(slot) {
-      const m = String(slot || '').match(/(\d{1,2})[:.](\d{2}).*?(\d{1,2})[:.](\d{2})/);
-      if (!m) return null;
-      const s = Number(m[1]) * 60 + Number(m[2]);
-      const e = Number(m[3]) * 60 + Number(m[4]);
-      return e > s ? [s, e] : null;
-    }
+    // 2. RESERVAS DE COCHES Y ESPACIOS (separadas)
+    let cocheWeekOffset = 0;
+    let cocheFilter = 'ALL';
+    let espacioWeekOffset = 0;
+    let espacioFilter = 'ALL';
 
-    function reservaCoversHour(r, hour) {
-      const slot = String(r.slot || '').toLowerCase();
-      if (slot.includes('todo el dia') || slot.includes('todo el día')) return true;
-      const range = parseTimeRange(r.slot);
-      if (range) return hour * 60 < range[1] && (hour + 1) * 60 > range[0];
-      const m = slot.match(/(\d{1,2})[:.](\d{2})/);
-      return m ? Number(m[1]) === hour : false;
-    }
-
-    function renderReservas() {
-      const container = document.getElementById('tab-reservas');
-      const allRes = [...COCHES_BASE, ...ESPACIOS_BASE];
-      const days = getWeekDays(resWeekOffset);
+    function renderResourceTab(containerId, kind) {
+      const container = document.getElementById(containerId);
+      const isCar = kind === 'car';
+      const catalog = isCar ? COCHES_BASE : ESPACIOS_BASE;
+      const offset = isCar ? cocheWeekOffset : espacioWeekOffset;
+      const filter = isCar ? cocheFilter : espacioFilter;
+      const days = getWeekDays(offset);
       const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-      const resourcesToShow = resResourceFilter === 'ALL' ? allRes : [resResourceFilter];
       const todayISO = formatISO(new Date());
+
+      const matchesKind = (r) => isCar ? COCHES_BASE.includes(r.resource) : ESPACIOS_BASE.includes(r.resource);
 
       const gridRows = HOURS_GRID.map(h => {
         const label = `${String(h).padStart(2, '0')}:00`;
@@ -716,18 +902,19 @@
           const iso = formatISO(d);
           const matching = state.reservas.filter(r =>
             r.date === iso &&
-            (resResourceFilter === 'ALL' || r.resource === resResourceFilter) &&
+            matchesKind(r) &&
+            (filter === 'ALL' || r.resource === filter) &&
             reservaCoversHour(r, h)
           );
           return `
             <td class="border border-slate-200 dark:border-slate-800 p-1 align-top min-w-[110px] h-14 hover:bg-brand-50/40 dark:hover:bg-brand-950/20 cursor-pointer"
-                data-quick-res="${iso}|${label}" title="Clic para reservar a las ${label}">
+                data-quick-res="${kind}|${iso}|${label}" title="Clic para reservar a las ${label}">
               <div class="space-y-0.5">
                 ${matching.map(r => {
                   const prof = PERFILES_BASE.find(p => p.name === r.person);
                   const bg = prof ? prof.color : '#4f46e5';
-                  const shortRes = resResourceFilter === 'ALL' ? r.resource.split(' ')[0] + ' · ' : '';
-                  return `<div class="text-[10px] leading-tight px-1.5 py-0.5 rounded text-white font-medium truncate" style="background:${bg}">${shortRes}${r.person} (${r.slot})</div>`;
+                  const prefix = filter === 'ALL' ? r.resource.split(' ')[0] + ' · ' : '';
+                  return `<div class="text-[10px] leading-tight px-1.5 py-0.5 rounded text-white font-medium truncate" style="background:${bg}">${prefix}${r.person} (${r.slot})</div>`;
                 }).join('')}
               </div>
             </td>`;
@@ -739,17 +926,17 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-bold">Reservas — Calendario semanal</h2>
-              <p class="text-xs text-slate-500">Mira quién tiene cada coche o sala por horas. Haz clic en cualquier hueco para reservar.</p>
+              <h2 class="text-lg font-bold">${isCar ? 'Reserva de coches' : 'Reserva de espacios'}</h2>
+              <p class="text-xs text-slate-500">${isCar ? 'Calendario semanal de Fabia (Skoda), Furgo y Citroën (Gris).' : 'Calendario semanal de Salita de entrada, Salita 3r piso, Biblioteca y Terraza.'}</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <select id="resGridFilter" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium">
-                <option value="ALL" ${resResourceFilter === 'ALL' ? 'selected' : ''}>Todos (Coches y salas)</option>
-                ${allRes.map(r => `<option value="${r}" ${resResourceFilter === r ? 'selected' : ''}>${r}</option>`).join('')}
+              <select data-res-filter="${kind}" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium">
+                <option value="ALL" ${filter === 'ALL' ? 'selected' : ''}>Todos (${isCar ? 'coches' : 'espacios'})</option>
+                ${catalog.map(r => `<option value="${r}" ${filter === r ? 'selected' : ''}>${r}</option>`).join('')}
               </select>
-              <button id="resPrevWeek" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">← Sem.</button>
-              <button id="resTodayWeek" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
-              <button id="resNextWeek" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">Sem. →</button>
+              <button data-res-nav="${kind}|prev" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">← Sem.</button>
+              <button data-res-nav="${kind}|today" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
+              <button data-res-nav="${kind}|next" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">Sem. →</button>
             </div>
           </div>
 
@@ -770,16 +957,16 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <form id="reservaForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
-            <h3 class="font-bold text-base">Reservar coche o sala</h3>
+          <form data-res-form="${kind}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
+            <h3 class="font-bold text-base">Reservar ${isCar ? 'coche' : 'espacio'}</h3>
             <div>
               <label class="block text-xs font-medium mb-1">Fecha</label>
-              <input id="resDateInput" name="date" type="date" value="${todayISO}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input name="date" type="date" value="${todayISO}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Recurso</label>
-              <select id="resResourceInput" name="resource" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
-                ${allRes.map(r => `<option value="${r}" ${resResourceFilter === r ? 'selected' : ''}>${r}</option>`).join('')}
+              <label class="block text-xs font-medium mb-1">${isCar ? 'Coche' : 'Espacio'}</label>
+              <select name="resource" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                ${catalog.map(r => `<option value="${r}" ${filter === r ? 'selected' : ''}>${r}</option>`).join('')}
               </select>
             </div>
             <div>
@@ -790,10 +977,10 @@
             </div>
             <div>
               <label class="block text-xs font-medium mb-1">Franja horaria</label>
-              <input id="resSlotInput" name="slot" type="text" placeholder="Ej. 09:00-11:00" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input name="slot" type="text" placeholder="Ej. 09:00-11:00" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
             </div>
             <input name="note" type="text" placeholder="Nota opcional" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
-            <div id="reservaConflictBox" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-800"></div>
+            <div data-res-conflict="${kind}" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-800"></div>
             <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white">Guardar reserva</button>
           </form>
 
@@ -801,7 +988,7 @@
             <h3 class="font-bold text-base">Reservas de esta semana</h3>
             <div class="space-y-2 max-h-[360px] overflow-y-auto thin-scroll">
               ${state.reservas
-                .filter(r => days.some(d => formatISO(d) === r.date) && (resResourceFilter === 'ALL' || r.resource === resResourceFilter))
+                .filter(r => days.some(d => formatISO(d) === r.date) && matchesKind(r) && (filter === 'ALL' || r.resource === filter))
                 .sort((a,b) => a.date.localeCompare(b.date))
                 .map(r => `
                   <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 ${isMine(r.person) ? 'mine-card' : ''}">
@@ -816,27 +1003,33 @@
           </div>
         </div>`;
 
-      document.getElementById('resGridFilter').onchange = (e) => { resResourceFilter = e.target.value; renderReservas(); };
-      document.getElementById('resPrevWeek').onclick = () => { resWeekOffset--; renderReservas(); };
-      document.getElementById('resTodayWeek').onclick = () => { resWeekOffset = 0; renderReservas(); };
-      document.getElementById('resNextWeek').onclick = () => { resWeekOffset++; renderReservas(); };
-
+      container.querySelector('[data-res-filter]').onchange = (e) => {
+        if (isCar) cocheFilter = e.target.value; else espacioFilter = e.target.value;
+        renderResourceTab(containerId, kind);
+      };
+      container.querySelectorAll('[data-res-nav]').forEach(btn => {
+        btn.onclick = () => {
+          const [, dir] = btn.dataset.resNav.split('|');
+          if (isCar) cocheWeekOffset = dir === 'prev' ? cocheWeekOffset - 1 : dir === 'next' ? cocheWeekOffset + 1 : 0;
+          else espacioWeekOffset = dir === 'prev' ? espacioWeekOffset - 1 : dir === 'next' ? espacioWeekOffset + 1 : 0;
+          renderResourceTab(containerId, kind);
+        };
+      });
       container.querySelectorAll('[data-quick-res]').forEach(td => {
         td.onclick = () => {
-          const [iso, hourStr] = td.dataset.quickRes.split('|');
+          const [, iso, hourStr] = td.dataset.quickRes.split('|');
           const h = parseInt(hourStr, 10);
-          document.getElementById('resDateInput').value = iso;
-          document.getElementById('resSlotInput').value = `${String(h).padStart(2,'0')}:00-${String(Math.min(22, h+1)).padStart(2,'0')}:00`;
-          document.getElementById('reservaForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const form = container.querySelector('[data-res-form]');
+          form.querySelector('[name="date"]').value = iso;
+          form.querySelector('[name="slot"]').value = `${String(h).padStart(2,'0')}:00-${String(Math.min(22, h+1)).padStart(2,'0')}:00`;
+          form.scrollIntoView({ behavior: 'smooth', block: 'center' });
           toast(`Preparado para ${iso} a las ${hourStr}`, 'info');
         };
       });
-
       container.querySelectorAll('[data-del-res]').forEach(btn => {
-        btn.onclick = () => { state.reservas = state.reservas.filter(x => x.id !== btn.dataset.delRes); saveState(state); renderReservas(); };
+        btn.onclick = () => { state.reservas = state.reservas.filter(x => x.id !== btn.dataset.delRes); saveState(state); renderResourceTab(containerId, kind); };
       });
-
-      const form = document.getElementById('reservaForm');
+      const form = container.querySelector('[data-res-form]');
       form.onsubmit = (e) => {
         e.preventDefault();
         const fd = new FormData(form);
@@ -853,7 +1046,7 @@
           const a = parseTimeRange(r.slot), b = parseTimeRange(cand.slot);
           return (!a || !b) ? true : (a[0] < b[1] && b[0] < a[1]);
         });
-        const box = document.getElementById('reservaConflictBox');
+        const box = container.querySelector('[data-res-conflict]');
         if (conflicts.length && !form.dataset.confirmed) {
           box.classList.remove('hidden');
           box.innerHTML = `<strong>Solapamiento:</strong> ${conflicts.map(c => `${c.person} (${c.slot})`).join(', ')}. Pulsa guardar de nuevo para confirmar.`;
@@ -864,7 +1057,7 @@
         box.classList.add('hidden');
         state.reservas.unshift(cand);
         saveState(state);
-        renderReservas();
+        renderResourceTab(containerId, kind);
       };
     }
 
@@ -1182,44 +1375,51 @@
       });
     }
 
-    // 5. CALENDARIO
+    // 5. CALENDARIO (Visión semanal)
+    let calWeekOffset = 0;
     function renderCalendario() {
       const container = document.getElementById('tab-calendario');
-      const now = new Date();
-      const target = new Date(now.getFullYear(), now.getMonth() + calMonthOffset, 1);
-      const year = target.getFullYear(), month = target.getMonth();
-      const monthLabel = target.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-      const firstDay = new Date(year, month, 1);
-      const lastDay = new Date(year, month + 1, 0);
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      const cells = [];
-      for (let i = 0; i < startOffset; i++) cells.push(null);
-      for (let d = 1; d <= lastDay.getDate(); d++) cells.push(new Date(year, month, d));
+      const days = getWeekDays(calWeekOffset);
+      const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      const todayISO = formatISO(new Date());
+      const startISO = formatISO(days[0]);
+      const endISO = formatISO(days[6]);
 
-      const gridHtml = cells.map(d => {
-        if (!d) return `<div class="min-h-[82px] rounded-xl bg-slate-50/50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800/60"></div>`;
+      const weekCards = days.map((d, idx) => {
         const iso = formatISO(d);
         const dayEvents = state.eventos.filter(ev => iso >= ev.date && iso <= (ev.endDate || ev.date));
         return `
-          <div class="min-h-[86px] rounded-xl border ${isHoliday(iso) ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} p-1.5 space-y-1">
-            <div class="flex items-center justify-between text-[11px] font-semibold">
-              <span>${d.getDate()}</span>
-              ${d.getDay() === 1 ? '<span class="text-[9px] px-1 rounded bg-indigo-100 text-indigo-700">TC</span>' : ''}
+          <div class="rounded-2xl border ${iso === todayISO ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200 dark:border-slate-800'} bg-slate-50/70 dark:bg-slate-900/60 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm">${dayNames[idx]} ${d.getDate()}</div>
+                <div class="text-[11px] text-slate-500">${iso}</div>
+              </div>
+              ${d.getDay() === 1 ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-semibold">TC</span>' : ''}
             </div>
-            ${dayEvents.slice(0, 3).map(ev => `<div class="text-[10px] px-1.5 py-0.5 rounded truncate bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-200">${ev.title}</div>`).join('')}
+            ${isHoliday(iso) ? '<span class="inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Festivo</span>' : ''}
+            <div class="space-y-1.5">
+              ${dayEvents.map(ev => `
+                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-[11px] space-y-0.5">
+                  <div class="font-semibold text-brand-700 dark:text-brand-300">${ev.type}</div>
+                  <div class="text-slate-700 dark:text-slate-200">${ev.title}</div>
+                  ${ev.person ? `<div class="text-[10px] text-slate-400">${ev.person}</div>` : ''}
+                </div>
+              `).join('') || '<p class="text-[11px] text-slate-400 text-center py-4">Sin eventos</p>'}
+            </div>
           </div>`;
       }).join('');
 
       container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <form id="eventoForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
-            <h2 class="text-lg font-bold">Añadir evento / ausencia</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <form id="eventoForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 h-fit">
+            <h2 class="text-base font-bold">Añadir evento / ausencia</h2>
             <select name="type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
               <option value="Ausencia">Ausencia</option><option value="Reunión">Reunión</option><option value="TC">TC</option><option value="Cumpleaños">Cumpleaños</option>
             </select>
             <div class="grid grid-cols-2 gap-2">
-              <input name="date" type="date" value="${formatISO(now)}" required class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs" />
-              <input name="endDate" type="date" value="${formatISO(now)}" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs" />
+              <input name="date" type="date" value="${todayISO}" required class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs" />
+              <input name="endDate" type="date" value="${todayISO}" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs" />
             </div>
             <select name="person" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
               ${PERFILES_BASE.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}
@@ -1227,23 +1427,25 @@
             <input name="title" type="text" placeholder="Título" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
             <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white">Guardar</button>
           </form>
-          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-lg font-bold capitalize">${monthLabel}</h2>
+          <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold">Calendario semanal</h2>
+                <p class="text-xs text-slate-500">Semana del ${startISO} al ${endISO}</p>
+              </div>
               <div class="flex gap-1.5">
-                <button id="calPrev" class="px-3 py-1.5 rounded-xl text-xs border">←</button>
-                <button id="calNow" class="px-3 py-1.5 rounded-xl text-xs border">Hoy</button>
-                <button id="calNext" class="px-3 py-1.5 rounded-xl text-xs border">→</button>
+                <button id="calPrev" class="px-3 py-1.5 rounded-xl text-xs border">← Sem.</button>
+                <button id="calNow" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
+                <button id="calNext" class="px-3 py-1.5 rounded-xl text-xs border">Sem. →</button>
               </div>
             </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
-            <div class="grid grid-cols-7 gap-1">${gridHtml}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-7 gap-3">${weekCards}</div>
           </div>
         </div>`;
 
-      document.getElementById('calPrev').onclick = () => { calMonthOffset--; renderCalendario(); };
-      document.getElementById('calNow').onclick = () => { calMonthOffset = 0; renderCalendario(); };
-      document.getElementById('calNext').onclick = () => { calMonthOffset++; renderCalendario(); };
+      document.getElementById('calPrev').onclick = () => { calWeekOffset--; renderCalendario(); };
+      document.getElementById('calNow').onclick = () => { calWeekOffset = 0; renderCalendario(); };
+      document.getElementById('calNext').onclick = () => { calWeekOffset++; renderCalendario(); };
       document.getElementById('eventoForm').onsubmit = (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -1341,18 +1543,39 @@
       const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
     }
 
+    let showHome = false;
+
+    function renderHome() {
+      const el = document.getElementById('homeScreen');
+      if (!showHome) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      document.getElementById('homeGreeting').textContent = session?.user
+        ? `Hola, ${session.user} — ¿qué quieres visitar?`
+        : '¿Qué quieres visitar hoy?';
+      document.getElementById('homeCardsGrid').innerHTML = TABS.map(t => `
+        <button type="button" data-home-tab="${t.id}" class="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 rounded-2xl p-5 shadow-sm transition space-y-2">
+          <div class="text-2xl">${t.icon}</div>
+          <div class="font-bold text-base">${t.label}</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${t.desc}</p>
+        </button>
+      `).join('');
+      el.querySelectorAll('[data-home-tab]').forEach(btn => {
+        btn.onclick = () => { activeTab = btn.dataset.homeTab; showHome = false; renderAll(); };
+      });
+    }
+
     function renderAll() {
       renderNav();
       renderHeaderSession();
+      renderHome();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${activeTab}`).classList.remove('hidden');
       if (activeTab === 'comedor') renderComedor();
-      if (activeTab === 'reservas') renderReservas();
+      if (activeTab === 'coches') renderResourceTab('tab-coches', 'car');
+      if (activeTab === 'espacios') renderResourceTab('tab-espacios', 'space');
       if (activeTab === 'teresa') renderTeresa();
       if (activeTab === 'misa') renderMisa();
       if (activeTab === 'calendario') renderCalendario();
-      if (activeTab === 'trimestres') renderTrimestres();
-      if (activeTab === 'cocina') renderCocina();
       if (activeTab === 'mantenimiento') renderMantenimiento();
     }
 
@@ -1400,24 +1623,19 @@
       const savedPin = state.pins?.[selectedLoginUser];
       if (savedPin && pin !== savedPin) { const err = document.getElementById('loginError'); err.textContent = 'PIN incorrecto.'; err.classList.remove('hidden'); return; }
       if (!savedPin && pin.length === 4) { state.pins = state.pins || {}; state.pins[selectedLoginUser] = pin; saveState(state, false); }
-      const role = document.getElementById('loginRoleSelect').value;
-      saveSession({ user: selectedLoginUser, role }, document.getElementById('rememberSessionChk').checked);
+      saveSession({ user: selectedLoginUser }, document.getElementById('rememberSessionChk').checked);
       document.getElementById('loginScreen').classList.add('hidden');
+      showHome = true;
       renderAll();
       toast(`Bienvenida, ${selectedLoginUser}`, 'success');
     };
 
-    document.getElementById('loginGuestBtn').onclick = () => { saveSession({ user: '', role: document.getElementById('loginRoleSelect').value }, false); document.getElementById('loginScreen').classList.add('hidden'); renderAll(); };
+    document.getElementById('loginGuestBtn').onclick = () => { saveSession({ user: '' }, false); document.getElementById('loginScreen').classList.add('hidden'); showHome = true; renderAll(); };
     document.getElementById('switchProfileBtn').onclick = openLoginModal;
-    document.getElementById('headerUserSelect').onchange = (e) => { saveSession({ user: e.target.value, role: session?.role || 'Convivencia' }, true); renderAll(); };
-    document.querySelectorAll('.role-pill').forEach(pill => {
-      pill.onclick = () => {
-        const role = pill.dataset.role;
-        saveSession({ user: session?.user || '', role }, true);
-        activeTab = role === 'Cuidado de la casa' ? 'mantenimiento' : role === 'Organización' ? 'trimestres' : 'comedor';
-        renderAll();
-      };
-    });
+    document.getElementById('openHomeBtn').onclick = () => { showHome = !showHome; renderHome(); };
+    document.getElementById('homeChangeUserBtn').onclick = () => { showHome = false; openLoginModal(); };
+    document.getElementById('headerUserSelect').onchange = (e) => { saveSession({ user: e.target.value }, true); renderAll(); };
+
     document.getElementById('globalSearchInput').oninput = (e) => { searchQuery = e.target.value.trim(); renderAll(); };
 
     if (!session) openLoginModal();
