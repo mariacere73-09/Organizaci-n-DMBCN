@@ -37,7 +37,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-brand-500 selection:text-white">
 
-  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- PANTALLA INICIAL DE PERFIL -->
   <div id="loginScreen" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -1549,18 +1549,56 @@
       document.getElementById('resetSeedBtn').onclick = () => { saveState(createSeedState()); document.getElementById('jsonEditorArea').value = JSON.stringify(state, null, 2); renderAll(); };
       const getSb = () => ({ url: document.getElementById('sbUrlInput').value.trim(), key: document.getElementById('sbKeyInput').value.trim(), table: document.getElementById('sbTableInput').value.trim() || 'dm_bcn_state' });
       document.getElementById('saveSbConfigBtn').onclick = () => { localStorage.setItem(SB_CFG_KEY, JSON.stringify(getSb())); toast('Config guardada', 'success'); };
-      document.getElementById('pushSbBtn').onclick = async () => {
-        const sb = getSb(); if (!sb.url || !sb.key) return toast('Falta URL o key', 'warn');
-        const res = await fetch(`${sb.url}/rest/v1/${sb.table}?on_conflict=id`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: sb.key, Authorization: `Bearer ${sb.key}`, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify([{ id: 'dm-bcn-2026-2027', payload: state, updated_at: new Date().toISOString() }]) });
-        toast(res.ok ? 'Subido a Supabase' : 'Error Supabase', res.ok ? 'success' : 'error');
+document.getElementById('pushSbBtn').onclick = async () => {
+        const sb = getSb();
+        if (!sb.url || !sb.key) return toast('Falta URL o key', 'warn');
+        try {
+          const res = await fetch(`${sb.url}/rest/v1/${sb.table}?on_conflict=id`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: sb.key,
+              Authorization: `Bearer ${sb.key}`,
+              Prefer: 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify([{
+              id: 'dm-bcn-2026-2027',
+              payload: state,
+              updated_at: new Date().toISOString()
+            }])
+          });
+          const txt = await res.text();
+          if (!res.ok) return toast(`Error ${res.status}: ${txt.slice(0, 120)}`, 'error');
+          toast('Subido a Supabase', 'success');
+        } catch (err) {
+          toast(`Fallo de conexión: ${err.message}`, 'error');
+        }
       };
+
       document.getElementById('pullSbBtn').onclick = async () => {
-        const sb = getSb(); if (!sb.url || !sb.key) return toast('Falta URL o key', 'warn');
-        const res = await fetch(`${sb.url}/rest/v1/${sb.table}?id=eq.dm-bcn-2026-2027&select=payload`, { headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` } });
-        const data = await res.json();
-        if (data?.[0]?.payload) { saveState(migrateState(data[0].payload)); renderAll(); toast('Descargado de Supabase', 'success'); }
+        const sb = getSb();
+        if (!sb.url || !sb.key) return toast('Falta URL o key', 'warn');
+        try {
+          const res = await fetch(`${sb.url}/rest/v1/${sb.table}?id=eq.dm-bcn-2026-2027&select=payload`, {
+            headers: {
+              apikey: sb.key,
+              Authorization: `Bearer ${sb.key}`
+            }
+          });
+          const txt = await res.text();
+          if (!res.ok) return toast(`Error ${res.status}: ${txt.slice(0, 120)}`, 'error');
+          const data = JSON.parse(txt);
+          if (data?.[0]?.payload) {
+            saveState(migrateState(data[0].payload));
+            renderAll();
+            toast('Descargado de Supabase', 'success');
+          } else {
+            toast('No hay datos guardados todavía en Supabase', 'warn');
+          }
+        } catch (err) {
+          toast(`Fallo de conexión: ${err.message}`, 'error');
+        }
       };
-    }
 
     initTheme();
     initModalsAndData();
