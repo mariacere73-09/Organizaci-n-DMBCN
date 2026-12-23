@@ -1575,7 +1575,7 @@ document.getElementById('pushSbBtn').onclick = async () => {
         }
       };
 
-      document.getElementById('pullSbBtn').onclick = async () => {
+document.getElementById('pullSbBtn').onclick = async () => {
         const sb = getSb();
         if (!sb.url || !sb.key) return toast('Falta URL o key', 'warn');
         try {
@@ -1599,7 +1599,10 @@ document.getElementById('pushSbBtn').onclick = async () => {
           toast(`Fallo de conexión: ${err.message}`, 'error');
         }
       };
+    }
 
+    initTheme();
+    initModalsAndData();
     initTheme();
     initModalsAndData();
 
