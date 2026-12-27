@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -152,13 +150,14 @@
     <section id="tab-comedor" class="tab-panel space-y-4"></section>
     <section id="tab-coches" class="tab-panel hidden space-y-4"></section>
     <section id="tab-espacios" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-visitas" class="tab-panel hidden space-y-4"></section>
     <section id="tab-teresa" class="tab-panel hidden space-y-4"></section>
     <section id="tab-misa" class="tab-panel hidden space-y-4"></section>
     <section id="tab-calendario" class="tab-panel hidden space-y-4"></section>
     <section id="tab-mantenimiento" class="tab-panel hidden space-y-4"></section>
   </main>
 
-  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-7 text-[9px] font-medium"></nav>
+  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-8 text-[9px] font-medium"></nav>
 
   <!-- MODAL DATOS -->
   <div id="dataModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
@@ -208,6 +207,7 @@
       </div>
       <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
         <p><strong>Comedor:</strong> Desayuno (lun–dom); Comida (lun, sáb, dom y festivos); Cena (lun–vie).</p>
+        <p><strong>Visitas:</strong> Prioridad en Cuarto de visitas 1 y 2; desbordamiento en cuarto de residente con nota libre y aviso de solapamiento.</p>
         <p><strong>Misa:</strong> 07:15 de ordinario; 08:45 sábados y vacaciones (22 dic – 7 ene); domingos desactivados por defecto (activables si hay misa); hora editable por día. Quórum mínimo: <strong>4 personas</strong>.</p>
         <p><strong>Acompañando a Teresa:</strong> Calendario semanal de citas con posibilidad de apuntarse/quitarse como acompañante.</p>
       </div>
@@ -226,7 +226,6 @@
     const SB_CFG_KEY = 'dm_bcn_2026_2027_sb_v1';
     const SB_ROW_ID = 'dm-bcn-2026-2027';
 
-    // Pon aquí la clave pública (publishable key) de Supabase; NUNCA la secret key.
     const SB_DEFAULT = {
       url: 'https://mkvqgvzadcqykcldcgjl.supabase.co',
       key: 'sb_publishable_39PMyGj-a2aMAiCF8vd2AA__27MWiLL',
@@ -246,6 +245,10 @@
       { name: 'Isa', group: 'Colaboradora', color: '#d97706' },
       { name: 'Lulú', group: 'Colaboradora', color: '#059669' }
     ];
+
+    const RESIDENTES_CASA = PERFILES_BASE.filter(p => p.group === 'Casa').map(p => p.name);
+    const CUARTOS_VISITAS = ['Cuarto de visitas 1', 'Cuarto de visitas 2'];
+    const ESTADOS_VISITA = ['Pendiente', 'Ropa de cama lista', 'En casa', 'Salida'];
 
     const ESPACIOS_BASE = ['Salita de entrada', 'Salita 3r piso', 'Biblioteca', 'Terraza'];
     const COCHES_BASE = ['Fabia (Skoda)', 'Furgo', 'Citroën (Gris)'];
@@ -321,8 +324,10 @@
     }
 
     function createSeedState() {
-      const todayISO = formatISO(new Date());
-      const monISO = formatISO(getMonday(new Date()));
+      const today = new Date();
+      const todayISO = formatISO(today);
+      const plus2ISO = formatISO(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2));
+      const monISO = formatISO(getMonday(today));
 
       const reservas = [
         { id: 'r1', date: '2026-10-08', resource: 'Fabia (Skoda)', person: 'Lorli', slot: '18:00-19:30', note: '' },
@@ -354,6 +359,24 @@
           [`${todayISO}_desayuno_María`]: { status: 'yes', guests: 1, note: 'Invitada' }
         },
         reservas,
+        visitas: [
+          {
+            id: 'vis-1',
+            guestName: 'Clara Morales',
+            host: 'María',
+            reference: '',
+            checkIn: todayISO,
+            checkOut: plus2ISO,
+            roomType: 'principal',
+            roomName: 'Cuarto de visitas 1',
+            residentRoom: '',
+            roomNote: 'Llegada aprox. 18:00',
+            sharedBathWith: 'Lucía',
+            status: 'Ropa de cama lista',
+            carmenNotified: true,
+            notes: 'Sin gluten; se queda a comer el domingo.'
+          }
+        ],
         citasTeresa: [
           { id: 'ct-1', date: todayISO, time: '11:30', title: 'Revisión médica', place: 'Clínica', note: 'Traer informes', companions: ['María', 'Lulú'] },
           { id: 'ct-2', date: formatISO(new Date(Date.now() + 2 * 86400000)), time: '17:00', title: 'Fisioterapia', place: 'Centro', note: '', companions: ['Lorli'] }
@@ -377,6 +400,7 @@
     function migrateState(raw) {
       const seed = createSeedState();
       const s = { ...seed, ...(raw || {}) };
+      s.visitas = Array.isArray(raw?.visitas) ? raw.visitas : seed.visitas;
       s.citasTeresa = Array.isArray(raw?.citasTeresa) ? raw.citasTeresa : seed.citasTeresa;
       s.misa = raw?.misa && raw.misa.days ? raw.misa : seed.misa;
       s.reservas = Array.isArray(raw?.reservas) ? raw.reservas : seed.reservas;
@@ -407,6 +431,8 @@
 
     let activeTab = 'comedor';
     let weekOffset = 0;
+    let visitasWeekOffset = 0;
+    let visitasRoomFilter = 'ALL';
     let teresaWeekOffset = 0;
     let misaWeekOffset = 0;
     let calWeekOffset = 0;
@@ -556,9 +582,10 @@
       { id: 'comedor', label: 'Comedor', short: 'Comedor', icon: '🍽️', desc: 'Apuntarte, no me quedo y aviso de faltantes' },
       { id: 'coches', label: 'Coches', short: 'Coches', icon: '🚗', desc: 'Calendario semanal de Fabia, Furgo y Citroën' },
       { id: 'espacios', label: 'Espacios', short: 'Salas', icon: '🛋️', desc: 'Salita entrada, 3r piso, Biblioteca y Terraza' },
+      { id: 'visitas', label: 'Visitas', short: 'Visitas', icon: '🛏️', desc: 'Estancias, cuartos de visitas, solapamientos y comedor' },
       { id: 'teresa', label: 'Acompañando a Teresa', short: 'Teresa', icon: '🩺', desc: 'Citas semanales y acompañantes' },
       { id: 'misa', label: 'Misa', short: 'Misa', icon: '🕯️', desc: 'Asistencia, invitados y quórum de 4' },
-      { id: 'calendario', label: 'Calendario', short: 'Calend.', icon: '📅', desc: 'Visión semanal de eventos y ausencias' },
+      { id: 'calendario', label: 'Calendario', short: 'Calend.', icon: '📅', desc: 'Visión semanal de eventos, visitas y ausencias' },
       { id: 'mantenimiento', label: 'Mantenimiento', short: 'Averías', icon: '🛠️', desc: 'Partes y seguimiento de reparaciones' }
     ];
 
@@ -797,6 +824,335 @@
           const cur = getMealStatus(iso, meal, currentUser) || { status: 'yes', guests: 0, note: '' };
           state.comedor[key] = { ...cur, note: inp.value.trim() };
           saveState(state);
+        };
+      });
+    }
+
+    function getVisitRoomLabel(v) {
+      if (v.roomType === 'resident') {
+        const base = `Cuarto de ${v.residentRoom || 'Residente'}`;
+        return v.roomNote ? `${base} (${v.roomNote})` : base;
+      }
+      return v.roomName || 'Cuarto de visitas 1';
+    }
+
+    function getVisitRoomKey(v) {
+      return v.roomType === 'resident' ? `resident:${v.residentRoom || 'Residente'}` : (v.roomName || 'Cuarto de visitas 1');
+    }
+
+    function visitCoversDate(v, iso) {
+      const start = v.checkIn;
+      const end = v.checkOut || v.checkIn;
+      return iso >= start && iso <= end;
+    }
+
+    function findVisitOverlaps(cand, ignoreId = null) {
+      const key = getVisitRoomKey(cand);
+      const cStart = cand.checkIn;
+      const cEnd = cand.checkOut || cand.checkIn;
+      return (state.visitas || []).filter(v => {
+        if (ignoreId && v.id === ignoreId) return false;
+        if (getVisitRoomKey(v) !== key) return false;
+        const vStart = v.checkIn;
+        const vEnd = v.checkOut || v.checkIn;
+        return cStart <= vEnd && vStart <= cEnd;
+      });
+    }
+
+    function addVisitGuestsToActiveMeals(visit) {
+      if (!visit.checkIn) return 0;
+      const start = parseISO(visit.checkIn);
+      const end = parseISO(visit.checkOut || visit.checkIn);
+      if (end < start) return 0;
+      const targetPerson = normalizeName(visit.host) || session?.user || 'Teresa';
+      let count = 0;
+
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const iso = formatISO(d);
+        const elig = getMealEligibility(iso);
+        ['desayuno', 'comida', 'cena'].forEach(meal => {
+          if (!elig[meal]) return;
+          const key = `${iso}_${meal}_${targetPerson}`;
+          const prev = getMealStatus(iso, meal, targetPerson) || { status: 'yes', guests: 0, note: '' };
+          const tag = `Visita: ${visit.guestName}`;
+          const notes = prev.note ? (prev.note.includes(tag) ? prev.note : `${prev.note}; ${tag}`) : tag;
+          state.comedor[key] = {
+            status: 'yes',
+            guests: (Number(prev.guests) || 0) + 1,
+            note: notes
+          };
+          count++;
+        });
+      }
+      saveState(state, false);
+      return count;
+    }
+
+    function renderVisitas() {
+      const container = document.getElementById('tab-visitas');
+      const days = getWeekDays(visitasWeekOffset);
+      const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      const todayISO = formatISO(new Date());
+      const currentUser = session?.user || '';
+
+      const statusBadge = {
+        'Pendiente': 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
+        'Ropa de cama lista': 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
+        'En casa': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+        'Salida': 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+      };
+
+      const filteredVisits = (state.visitas || []).filter(v => {
+        if (visitasRoomFilter !== 'ALL' && getVisitRoomKey(v) !== visitasRoomFilter) return false;
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return [v.guestName, v.host, getVisitRoomLabel(v), v.sharedBathWith, v.notes].some(x => String(x || '').toLowerCase().includes(q));
+      });
+
+      const weekCards = days.map((d, idx) => {
+        const iso = formatISO(d);
+        const dayVisits = filteredVisits.filter(v => visitCoversDate(v, iso));
+        const room1 = dayVisits.filter(v => v.roomType !== 'resident' && v.roomName === 'Cuarto de visitas 1');
+        const room2 = dayVisits.filter(v => v.roomType !== 'resident' && v.roomName === 'Cuarto de visitas 2');
+        const overflow = dayVisits.filter(v => v.roomType === 'resident');
+
+        const chip = (v) => `
+          <div class="rounded-xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-2 space-y-1 ${isMine(v.host) ? 'mine-card' : ''}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold truncate">${v.guestName}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${statusBadge[v.status] || statusBadge['Pendiente']}">${v.status}</span>
+            </div>
+            <div class="text-[10px] text-slate-600 dark:text-slate-300 truncate">${getVisitRoomLabel(v)}</div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500">
+              <span>Invita: ${v.host || '—'}</span>
+              <span>${v.carmenNotified ? '✓ Carmen' : 'Carmen ?'}</span>
+            </div>
+          </div>`;
+
+        return `
+          <div class="rounded-2xl border ${iso === todayISO ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-slate-200 dark:border-slate-800'} bg-slate-50/70 dark:bg-slate-900/60 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm flex items-center gap-1"><span>${dayNames[idx]} ${d.getDate()}</span>${iso === todayISO ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-600 text-white">Hoy</span>' : ''}</div>
+                <div class="text-[11px] text-slate-500">${iso}</div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200">${dayVisits.length}</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Visitas 1</div>
+              ${room1.map(chip).join('') || '<div class="text-[10px] text-slate-400 italic">Libre</div>'}
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 pt-1">Visitas 2</div>
+              ${room2.map(chip).join('') || '<div class="text-[10px] text-slate-400 italic">Libre</div>'}
+              ${overflow.length ? `<div class="text-[10px] font-semibold uppercase tracking-wider text-rose-500 pt-1">Desbordamiento</div>${overflow.map(chip).join('')}` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold flex items-center gap-2"><span>🛏️ Visitas</span><span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200">Ocupación por días</span></h2>
+              <p class="text-xs text-slate-500">Prioridad en Cuarto de visitas 1 y 2; desbordamiento flexible en cuarto de residente.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="visitasRoomFilter" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium">
+                <option value="ALL" ${visitasRoomFilter === 'ALL' ? 'selected' : ''}>Todos los cuartos</option>
+                <option value="Cuarto de visitas 1" ${visitasRoomFilter === 'Cuarto de visitas 1' ? 'selected' : ''}>Cuarto de visitas 1</option>
+                <option value="Cuarto de visitas 2" ${visitasRoomFilter === 'Cuarto de visitas 2' ? 'selected' : ''}>Cuarto de visitas 2</option>
+                ${RESIDENTES_CASA.map(r => `<option value="resident:${r}" ${visitasRoomFilter === `resident:${r}` ? 'selected' : ''}>Cuarto de ${r}</option>`).join('')}
+              </select>
+              <button id="visitasPrev" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">← Sem.</button>
+              <button id="visitasToday" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
+              <button id="visitasNext" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-slate-700">Sem. →</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">${weekCards}</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <form id="visitaForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
+            <h3 class="font-bold text-base">Nueva estancia</h3>
+            <input name="guestName" type="text" placeholder="Nombre de la visita *" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select name="host" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs">
+                <option value="">Quién invita (opcional)</option>
+                ${PERFILES_BASE.map(p => `<option value="${p.name}" ${currentUser === p.name ? 'selected' : ''}>${p.name}</option>`).join('')}
+              </select>
+              <input name="reference" type="text" placeholder="Enlace o referencia" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">Llegada</label>
+                <input name="checkIn" type="date" value="${todayISO}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">Salida</label>
+                <input name="checkOut" type="date" value="${todayISO}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-2">
+              <label class="block text-xs font-semibold text-amber-900 dark:text-amber-200">Asignación de cuarto</label>
+              <select id="visitaRoomMode" name="roomMode" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs">
+                <option value="Cuarto de visitas 1">Cuarto de visitas 1 (prioridad)</option>
+                <option value="Cuarto de visitas 2">Cuarto de visitas 2 (prioridad)</option>
+                <option value="resident">Cuarto de residente (desbordamiento)</option>
+              </select>
+              <div id="visitaResidentBox" class="hidden space-y-2">
+                <select name="residentRoom" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs">
+                  ${RESIDENTES_CASA.map(r => `<option value="${r}">Cuarto de ${r}</option>`).join('')}
+                </select>
+                <input name="roomNote" type="text" placeholder="Nota libre (ej. cama supletoria, intercambio con Helen)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">Baño / ducha compartida con</label>
+              <select name="sharedBathWith" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs">
+                <option value="">Sin asignar / baño propio</option>
+                ${RESIDENTES_CASA.map(r => `<option value="${r}">${r}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 items-center">
+              <select name="status" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs">
+                ${ESTADOS_VISITA.map(st => `<option value="${st}">${st}</option>`).join('')}
+              </select>
+              <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer px-2">
+                <input type="checkbox" name="carmenNotified" class="rounded text-amber-600" />
+                Carmen avisada
+              </label>
+            </div>
+
+            <textarea name="notes" rows="2" placeholder="Notas prácticas: hora aprox., alergias/dieta, llaves, comidas..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"></textarea>
+
+            <div id="visitaOverlapAlert" class="hidden rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/50 p-2.5 text-xs text-amber-900 dark:text-amber-200"></div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white">Guardar estancia</button>
+          </form>
+
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base">Estancias registradas (${filteredVisits.length})</h3>
+              <span class="text-xs text-slate-400">Conexión con Comedor y Calendario</span>
+            </div>
+            <div class="space-y-2.5 max-h-[540px] overflow-y-auto thin-scroll">
+              ${filteredVisits.map(v => `
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 ${isMine(v.host) ? 'mine-card' : ''}">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-sm flex items-center gap-2 flex-wrap">
+                        <span>${v.guestName}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${statusBadge[v.status] || statusBadge['Pendiente']}">${v.status}</span>
+                        ${v.carmenNotified ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 font-semibold">✓ Carmen avisada</span>' : '<span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200 font-semibold">Carmen sin avisar</span>'}
+                      </div>
+                      <div class="text-xs text-slate-500 mt-0.5">
+                        <strong>${v.checkIn}</strong> → <strong>${v.checkOut}</strong> · <strong>${getVisitRoomLabel(v)}</strong>
+                        ${v.sharedBathWith ? ` · Ducha con <strong>${v.sharedBathWith}</strong>` : ''}
+                        ${v.host ? ` · Invita: <strong>${v.host}</strong>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <select data-visit-status="${v.id}" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs">
+                        ${ESTADOS_VISITA.map(st => `<option value="${st}" ${v.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                      <button type="button" data-visit-carmen="${v.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        ${v.carmenNotified ? 'Desmarcar Carmen' : 'Avisar Carmen'}
+                      </button>
+                      <button type="button" data-del-visit="${v.id}" class="px-2 py-1 rounded-lg text-xs border border-slate-200 dark:border-slate-700 hover:text-rose-600">✕</button>
+                    </div>
+                  </div>
+                  ${v.reference ? `<div class="text-[11px] text-brand-600 dark:text-brand-300">Ref: ${v.reference}</div>` : ''}
+                  ${v.notes ? `<p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3 py-2">${v.notes}</p>` : ''}
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button type="button" data-visit-meals="${v.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200 dark:border-amber-800 hover:bg-amber-100">
+                      + Añadir como invitados en comidas activas de ese rango
+                    </button>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-400 py-6 text-center">No hay estancias registradas con este filtro.</p>'}
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById('visitasRoomFilter').onchange = (e) => { visitasRoomFilter = e.target.value; renderVisitas(); };
+      document.getElementById('visitasPrev').onclick = () => { visitasWeekOffset--; renderVisitas(); };
+      document.getElementById('visitasToday').onclick = () => { visitasWeekOffset = 0; renderVisitas(); };
+      document.getElementById('visitasNext').onclick = () => { visitasWeekOffset++; renderVisitas(); };
+
+      const form = document.getElementById('visitaForm');
+      const modeSel = document.getElementById('visitaRoomMode');
+      const resBox = document.getElementById('visitaResidentBox');
+      const toggleResidentBox = () => { resBox.classList.toggle('hidden', modeSel.value !== 'resident'); };
+      modeSel.onchange = () => { delete form.dataset.confirmed; document.getElementById('visitaOverlapAlert').classList.add('hidden'); toggleResidentBox(); };
+
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const checkIn = fd.get('checkIn');
+        const checkOut = fd.get('checkOut') || checkIn;
+        if (checkOut < checkIn) return toast('La fecha de salida no puede ser anterior a la llegada', 'warn');
+
+        const roomMode = fd.get('roomMode');
+        const isResident = roomMode === 'resident';
+        const cand = {
+          id: 'vis-' + Date.now(),
+          guestName: String(fd.get('guestName')).trim(),
+          host: normalizeName(fd.get('host') || currentUser || ''),
+          reference: String(fd.get('reference') || '').trim(),
+          checkIn,
+          checkOut,
+          roomType: isResident ? 'resident' : 'principal',
+          roomName: isResident ? '' : roomMode,
+          residentRoom: isResident ? normalizeName(fd.get('residentRoom')) : '',
+          roomNote: isResident ? String(fd.get('roomNote') || '').trim() : '',
+          sharedBathWith: normalizeName(fd.get('sharedBathWith') || ''),
+          status: fd.get('status') || 'Pendiente',
+          carmenNotified: Boolean(fd.get('carmenNotified')),
+          notes: String(fd.get('notes') || '').trim()
+        };
+
+        const overlaps = findVisitOverlaps(cand);
+        const alertBox = document.getElementById('visitaOverlapAlert');
+        if (overlaps.length && !form.dataset.confirmed) {
+          alertBox.classList.remove('hidden');
+          alertBox.innerHTML = `<strong>Aviso de solapamiento:</strong> Coincide en <strong>${getVisitRoomLabel(cand)}</strong> con ${overlaps.map(o => `${o.guestName} (${o.checkIn}–${o.checkOut})`).join(', ')}. Pulsa <em>Guardar estancia</em> de nuevo si es cuarto doble o excepción.`;
+          form.dataset.confirmed = '1';
+          return;
+        }
+
+        delete form.dataset.confirmed;
+        alertBox.classList.add('hidden');
+        state.visitas.unshift(cand);
+        saveState(state);
+        renderVisitas();
+      };
+
+      container.querySelectorAll('[data-visit-status]').forEach(sel => {
+        sel.onchange = () => {
+          const v = state.visitas.find(x => x.id === sel.dataset.visitStatus);
+          if (v) { v.status = sel.value; saveState(state); renderVisitas(); }
+        };
+      });
+      container.querySelectorAll('[data-visit-carmen]').forEach(btn => {
+        btn.onclick = () => {
+          const v = state.visitas.find(x => x.id === btn.dataset.visitCarmen);
+          if (v) { v.carmenNotified = !v.carmenNotified; saveState(state); renderVisitas(); }
+        };
+      });
+      container.querySelectorAll('[data-del-visit]').forEach(btn => {
+        btn.onclick = () => {
+          state.visitas = state.visitas.filter(x => x.id !== btn.dataset.delVisit);
+          saveState(state); renderVisitas();
+        };
+      });
+      container.querySelectorAll('[data-visit-meals]').forEach(btn => {
+        btn.onclick = () => {
+          const v = state.visitas.find(x => x.id === btn.dataset.visitMeals);
+          if (!v) return;
+          const added = addVisitGuestsToActiveMeals(v);
+          toast(`Añadida como invitada en ${added} comida(s) activa(s) bajo ${normalizeName(v.host) || currentUser || 'Teresa'}`, 'success');
         };
       });
     }
@@ -1190,15 +1546,24 @@
       const weekCards = days.map((d, idx) => {
         const iso = formatISO(d);
         const dayEvents = state.eventos.filter(ev => iso >= ev.date && iso <= (ev.endDate || ev.date));
+        const dayVisits = (state.visitas || []).filter(v => visitCoversDate(v, iso));
+        const dayMass = state.misa.days?.[iso];
+        const massChip = dayMass?.enabled ? [{ type: 'Misa', title: `${dayMass.time || '07:15'} (${(dayMass.attendees || []).length})` }] : [];
+        const visitChips = dayVisits.map(v => ({ type: 'Visita', title: `${v.guestName} · ${getVisitRoomLabel(v)}` }));
+        const combined = [...dayEvents, ...visitChips, ...massChip];
+
         return `
           <div class="rounded-2xl border ${iso === todayISO ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200 dark:border-slate-800'} bg-slate-50/70 dark:bg-slate-900/60 p-3 space-y-2">
             <div><div class="font-bold text-sm">${dayNames[idx]} ${d.getDate()}</div><div class="text-[11px] text-slate-500">${iso}</div></div>
             <div class="space-y-1.5">
-              ${dayEvents.map(ev => `
-                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-[11px]">
-                  <div class="font-semibold text-brand-700 dark:text-brand-300">${ev.type}</div>
-                  <div>${ev.title}</div>
-                </div>`).join('') || '<p class="text-[11px] text-slate-400 text-center py-4">Sin eventos</p>'}
+              ${combined.map(ev => {
+                const isVisit = ev.type === 'Visita';
+                return `
+                  <div class="rounded-xl border ${isVisit ? 'border-amber-300 bg-amber-50/80 dark:bg-amber-950/40' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} p-2 text-[11px]">
+                    <div class="font-semibold ${isVisit ? 'text-amber-800 dark:text-amber-200' : 'text-brand-700 dark:text-brand-300'}">${isVisit ? '🛏️ ' : ''}${ev.type}</div>
+                    <div>${ev.title}</div>
+                  </div>`;
+              }).join('') || '<p class="text-[11px] text-slate-400 text-center py-4">Sin eventos</p>'}
             </div>
           </div>`;
       }).join('');
@@ -1222,7 +1587,7 @@
           </form>
           <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-bold">Calendario semanal</h2>
+              <h2 class="text-lg font-bold">Calendario unificado</h2>
               <div class="flex gap-1.5">
                 <button id="calPrev" class="px-3 py-1.5 rounded-xl text-xs border">← Sem.</button>
                 <button id="calNow" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Hoy</button>
@@ -1311,6 +1676,7 @@
       if (activeTab === 'comedor') renderComedor();
       if (activeTab === 'coches') renderResourceTab('tab-coches', 'car');
       if (activeTab === 'espacios') renderResourceTab('tab-espacios', 'space');
+      if (activeTab === 'visitas') renderVisitas();
       if (activeTab === 'teresa') renderTeresa();
       if (activeTab === 'misa') renderMisa();
       if (activeTab === 'calendario') renderCalendario();
